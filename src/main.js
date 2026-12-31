@@ -3,7 +3,7 @@ import '@fontsource-variable/inter'
 import './style.css'
 import { G, camera, mount, start, step, onPress, keys, mouse, view } from './engine.js'
 import { buildWorld } from './world.js'
-import { buildCast, Ball } from './actor.js'
+import { buildCast, loadSquad, Ball } from './actor.js'
 import { figure } from './portraits.js'
 import { initAudio, music, sfx, toggleMute } from './audio.js'
 import { orbit, stats, setActors, setSchool, setMatch } from './moments.js'
@@ -39,6 +39,7 @@ function title() {
     <div class="copy"><h1>Saltline</h1><p>A goalkeeper with a broken hand has to become a striker.</p>
     ${rows ? `<div class="missions">${DEV ? '<span class="dev">Development: every mission is open</span>' : ''}${rows}</div>` : ''}
     <div class="row">${label ? `<button class="btn" data-go>${label}</button>` : ''}${progress.done || progress.at ? '<button class="btn alt" data-new>Start over</button>' : ''}<label class="opt"><input type="checkbox" ${G.calm ? 'checked' : ''}> Less flashing and shake</label></div></div></div>`
+  if (next) top.querySelector(`[data-m="${next.m}"]`)?.scrollIntoView({ block: 'nearest' })
   const $ = (q) => top.querySelector(q), go = $('[data-go]'), again = $('[data-new]')
   if (go) { go.focus(); go.onclick = () => begin(next.m, next.part) }
   top.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => begin(+b.dataset.m, +($(`[data-p="${b.dataset.m}"]`)?.value || 0)) })
@@ -49,7 +50,8 @@ function title() {
 async function begin(m, from = 0) {
   initAudio(); sfx.horn(); top.innerHTML = ''; playing = true
   document.activeElement?.blur()
-  Object.assign(stats, { retries: 0, best: null, dead: 0, shot: 0 })
+  if (MISSIONS[m].team.squad.some((id) => !A[id].mat.map)) { top.innerHTML = '<div class="load">Loading the match…</div>'; await loadSquad(A, MISSIONS[m].team.squad); top.innerHTML = '' }
+  Object.assign(stats, { retries: 0, best: null, dead: 0, shot: 0, calls: 0 })
   await MISSIONS[m].play(A, ball, from, (part) => reached(m, part))
   finished(m); end(m)
 }
@@ -58,7 +60,7 @@ function end(m) {
   const M = MISSIONS[m], more = m + 1 < MISSIONS.length
   const table = league(m + 1).map((t, i) => `<tr${t.name === 'Kamome' ? ' class="us"' : ''}><td>${i + 1}</td><td>${t.name}</td><td>${t.played}</td><td>${t.gd > 0 ? '+' : ''}${t.gd}</td><td>${t.pts}</td></tr>`).join('')
   top.innerHTML = `<div class="end"><div class="fig">${figure('jun', 'smile', 'fist', { turn: -0.4 })}</div><div class="in"><h2>Mission ${m + 1} complete</h2>
-    <dl><dt>Result</dt><dd>${M.result}</dd><dt>Learned</dt><dd>${M.learned}</dd><dt>Closest first touch</dt><dd>${stats.best === null ? 'None' : Math.round(stats.best * 1000) + ' ms off perfect'}</dd><dt>Goal speed</dt><dd>${stats.shot} km/h</dd><dt>Retries</dt><dd>${stats.retries}</dd></dl>
+    <dl><dt>Result</dt><dd>${M.result}</dd><dt>Learned</dt><dd>${M.learned}</dd><dt>Closest first touch</dt><dd>${stats.best === null ? 'None' : Math.round(stats.best * 1000) + ' ms off perfect'}</dd>${stats.shot ? `<dt>Goal speed</dt><dd>${stats.shot} km/h</dd>` : ''}${stats.calls ? `<dt>Passes without looking</dt><dd>${stats.calls}</dd>` : ''}<dt>Retries</dt><dd>${stats.retries}</dd></dl>
     <table class="league"><tr><th></th><th>Salt League</th><th>Played</th><th>Goal difference</th><th>Points</th></tr>${table}</table>
     <p class="nx">${M.next}</p>
     <div class="row">${more ? `<button class="btn" data-next>Play mission ${m + 2}</button>` : ''}<button class="btn${more ? ' alt' : ''}" data-again>Play again</button><button class="btn alt" data-title>Title screen</button></div></div></div>`

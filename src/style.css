@@ -186,3 +186,13 @@ body:has(.toast) .task { visibility: hidden }
 .dev { font: 700 13px var(--body); background: var(--ink); color: #fff; padding: 5px 9px }
 .end .in { padding-block: clamp(20px, 5vh, 60px) } .end h2 { font-size: clamp(40px, min(7vw, 11vh), 92px) } .end dl { margin: 18px 0; gap: 5px 26px; font-size: 16px } .end dd { font-size: 17px } .end .nx { margin: 0 0 16px }
 .league { border-collapse: collapse; margin: 0 0 14px; background: #fff; border: 4px solid var(--ink); font-size: 15px } .league th, .league td { padding: 3px 14px; text-align: left; font-variant-numeric: tabular-nums } .league th { font-weight: 600; font-size: 14px } .league td { border-top: 2px solid var(--ink) } .league .us td { background: #fff3bf; font-weight: 800 }
+
+/* ---------- mission 3: echoes and The Call ---------- */
+.echo { position: absolute; translate: -50% -50%; scale: var(--k); font: 800 clamp(64px, 12vw, 190px)/1 var(--display); letter-spacing: -.045em; color: var(--red); -webkit-text-stroke: .1em var(--ink); paint-order: stroke fill; animation: pop .25s var(--slam) both }
+.echoword { position: absolute; translate: -50% -50%; font: 800 46px/1 var(--display); letter-spacing: -.03em; color: var(--yellow); -webkit-text-stroke: .16em var(--ink); paint-order: stroke fill; white-space: nowrap; animation: pop .22s var(--slam) both }
+.echoword.faint { color: #fff; font-size: 34px; opacity: .85 }
+.call { position: absolute; translate: -50% -50%; padding: 10px 26px; font: 800 clamp(44px, 5.4vw, 84px)/1 var(--display); letter-spacing: -.04em; color: var(--red); -webkit-text-stroke: .15em var(--ink); paint-order: stroke fill; border: 5px solid transparent; visibility: hidden }
+.call.on { visibility: visible; animation: pop .16s var(--slam) both }
+.call.copy { color: #fff3d0; -webkit-text-stroke-width: .11em; opacity: .82 }
+.call.sel { border-color: var(--ink); background: var(--yellow) }
+.missions { max-height: max(150px, calc(100vh - 430px)); overflow-y: auto; padding: 0 8px 6px 0; scrollbar-width: thin; scrollbar-color: var(--ink) transparent }

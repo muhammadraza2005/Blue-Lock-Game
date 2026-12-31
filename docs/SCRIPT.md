@@ -1,6 +1,6 @@
 # Saltline: full script
 
-Ten missions, about 5 minutes each, so the whole story takes about 50 minutes. Mission 1 is built. This file covers the whole season and has the full dialogue for missions 2 to 10.
+Ten missions, about 5 minutes each, so the whole story takes about 50 minutes. Missions 1 to 3 are built. This file covers the whole season and has the full dialogue for missions 2 to 10.
 
 ## The story in short
 
@@ -190,11 +190,12 @@ Sumi claps again. Minato and Hayate both shout "Mine!" and the echo repeats it. 
 **Oda:** Then stop trying to hear everything. Listen for me.  
 **Jun:** There are ten people shouting in here.  
 **Oda:** And you have heard me every night for two months. You know my voice.  
-**Jun** *(thinks)*: The wall can copy the word. It cannot copy the way she says it.  
-**Card:** **The Call.** When Oda calls, pass without looking. Press E toward the real voice.
+**Jun** *(thinks)*: The wall can only copy her after she has shouted.  
+**Jun** *(thinks)*: So the first voice is always the real one.  
+**Card:** **The Call.** Oda shouts first and the echoes come after her. Point the mouse at her voice and press E.
 
 ### PLAY 2: The blind pass
-Jun has his back to goal and two defenders on him. Voices come from three sides, drawn as words around the screen. Only one is Oda's: hers has the short, impatient sound the player has heard since mission 1. The player presses E in that direction.  
+Jun has his back to goal and two defenders on him. Voices come from three sides, drawn as words around the screen. Only one is Oda's: it comes first, and it is short and sharp. The player points the mouse at it and presses E.  
 **LIVE: Kamome 2, Nagihama 2.** Oda takes it first time and scores.
 
 **Oda:** You did not even look!  

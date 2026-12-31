@@ -6,6 +6,8 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 2: Fish Market Roof** is playable too. The pitch slopes, so the ball always rolls to the low side, and Jun learns Keeper's Eye: wait until the keeper puts his weight down, then shoot to the other side.
 
+**Mission 3: The Drained Dam** is playable too. Every sound comes back off the walls, so some of the rings are echoes. Jun learns The Call: Oda shouts first, and he passes to her voice without looking.
+
 The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
 
 ## Run it
@@ -29,7 +31,7 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 | Shift | Sprint |
 | Mouse | Move the keeper's gloves in the flashback |
 | Space | First touch, cut past a tackle, slide, next line |
-| E | Pass |
+| E | Pass. In The Call, point the mouse at Oda's voice first |
 | Mouse, hold F | Aim, charge and release to shoot. With Keeper's Eye, hold until his foot turns yellow |
 | Q | Skip scene |
 | Esc / M | Pause / mute |
@@ -41,9 +43,10 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 - `src/stage.js`, `src/art.js`, `src/warm.js`: cutscene cuts, painted places and the yellow cutscene palette
 - `src/school.js`: the flashback pitch in the rain
 - `src/moments.js`: first touch, running, passing, shooting, chasing and the penalty save
-- `src/match1.js`, `src/match2.js`: the script of each match, with shared helpers in `src/scene.js`
+- `src/match1.js`, `src/match2.js`, `src/match3.js`: the script of each match, with shared helpers in `src/scene.js`
 - `src/missions.js`: the mission list, saved progress and the league table
 - `src/roof.js`: the fish market roof and the town around it
+- `src/dam.js`: the floor of the drained dam
 - `src/world.js`, `src/toon.js`: the cel-shaded ferry (Three.js)
 - `src/audio.js`: all sound and music, synthesised in the browser
 

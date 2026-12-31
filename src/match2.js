@@ -1,7 +1,7 @@
 // Mission 2: The Fish Market Roof. Always finishes Kamome 2, Tatejima 1. Script: docs/SCRIPT.md
 import { G, wait } from './engine.js'
 import { insert, caption, awakenCard } from './stage.js'
-import { touch, run, shoot, retry, score, setMatch, attack, watch, celebrate, bark, V } from './moments.js'
+import { touch, run, shoot, retry, score, setMatch, attack, watch, celebrate, goAboard, bark, V } from './moments.js'
 import { sfx, music } from './audio.js'
 import { cheer, setPlace, setLight } from './world.js'
 import { scene, runParts, J, O, W, H } from './scene.js'
@@ -18,7 +18,7 @@ export async function playMatch2(A, ball, from = 0, onPart) {
     ball.place(0, 0.115, 0)
   }
   const aboard = () => {
-    setPlace('ferry'); TATEJIMA.squad.forEach((i) => A[i].show(false))
+    goAboard()
     A.jun.place(1, 14, 0); A.oda.place(-2, 15, 0); A.hayate.place(4, 11, 2); A.minato.place(-5, 9, 1); A.sora.place(-7, 12, 0); ball.place(-3, 0.115, 9)
   }
   const parts = [
@@ -91,7 +91,7 @@ export async function playMatch2(A, ball, from = 0, onPart) {
         score.g = 0; formation(); A.jun.place(0.5, -8, N); A.masa.place(-5, -6, 0); A.ryo.place(6, -7, 0); A.genta.place(4, 3, 0)
         return (await shoot({ eye: true, limit: 11, task: 'Hold F and wait for the yellow foot', talk: [[0.5, 'smile', 'Left? Right? Tell me!'], [3.2, 'think', 'Why are you not shooting?']] })).ok
       })
-      bark('wataru', 'shock', 'You waited! Nobody waits!', 2.8); await celebrateWith(bark)
+      await celebrate(2.9, 'jun', ['wataru', 'shock', 'You waited! Nobody waits!'])
     }],
     ['Live: Sora on the edge', async () => {
       score.min = 31; score.g = 1; score.i = 1; music('match'); formation()
@@ -117,7 +117,7 @@ export async function playMatch2(A, ball, from = 0, onPart) {
         if (await run({ defenders: [A.masa], range: -7, task: 'Get past Masa and shoot', help: [['WASD', 'Move'], ['Shift', 'Sprint'], ['Space', 'Cut past a tackle'], ['Hold F', 'Shoot']] }) === 'lost') return false
         return (await shoot({ eye: true, feints: 1, limit: 12, task: 'He will pretend first. Wait for the yellow foot', talk: [[0.4, 'focus', 'This time I will not move first.']] })).ok
       })
-      bark('oda', 'shout', 'Jun! Two goals! Two!', 3); await celebrateWith(bark); sfx.whistle(3)
+      await celebrate(2.9, 'jun', ['oda', 'shout', 'Jun! Two goals! Two!']); sfx.whistle(3)
     }],
     ['After the match', async () => {
       score.g = 2; formation(); setLight('sunset'); cheer(2)
@@ -143,6 +143,4 @@ export async function playMatch2(A, ball, from = 0, onPart) {
   ]
   if (from) { score.i = from > 2 ? 1 : 0; score.g = from > 6 ? 2 : from > 4 ? 1 : 0 } else score.g = score.i = 0
   await runParts(parts, from, onPart)
-  /** The celebration clears call-outs, so the shout is repeated over it. */
-  async function celebrateWith() { const n = document.querySelector('#barks .bark'); const p = celebrate(2.9); if (n) document.getElementById('barks').append(n); await p }
 }

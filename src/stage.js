@@ -9,7 +9,7 @@ import { sfx } from './audio.js'
 import { warmCanvas } from './warm.js'
 
 const el = document.getElementById('stage')
-const VOICE = { jun: 1, oda: 1.5, toma: 0.82, gou: 0.55, shiomi: 1.2, wataru: 0.9, hayate: 0.8, sora: 1.35, minato: 0.75 }
+const VOICE = { jun: 1, oda: 1.5, toma: 0.82, gou: 0.55, shiomi: 1.2, wataru: 0.9, hayate: 0.8, sora: 1.35, minato: 0.75, sumi: 1.3 }
 const FULL = '-180 20 760 1200'
 let actors = {}
 export const setExtras = (a) => { actors = a }
@@ -53,7 +53,7 @@ function who(o, x, talk, turn) {
   const [h, t] = SHOT[o.shot || 'mid'], d = document.createElement('div')
   d.className = `who ${x < 50 ? 'l' : 'r'} ${HOT.includes(o.mood) ? 'hot' : 'quiet'} ${talk ? 'talking' : ''}`
   // shorter people really are shorter on screen
-  const drop = { oda: 11, sora: 10, gou: -7, toma: -4, wataru: -3, minato: -6 }[o.who] || 0
+  const drop = { oda: 11, sora: 10, gou: -7, toma: -4, wataru: -3, minato: -6, sumi: 6 }[o.who] || 0
   d.style.cssText = `--h:${h}vh;--t:${t + drop * (h / 190)}vh;--x:${x}%`
   d.innerHTML = `<div>${figure(o.who, o.mood, o.pose || 'stand', { talk, turn: o.turn ?? turn, view: FULL })}</div>`
   return d
@@ -130,6 +130,16 @@ export async function say(o) {
 export async function insert(bg, dur = 1.3, sound) {
   if (G.skip) return
   const C = cut(null); C.append(plate(bg)); el.replaceChildren(C); sfx.cut(); sound && sfx[sound](); await wait(dur, true)
+}
+/** The same word three times, each one further away. */
+export async function echo(bg, text) {
+  if (G.skip) return
+  const C = cut(null); C.append(plate(bg)); el.replaceChildren(C); sfx.cut()
+  for (const [i, x, y] of [[0, 34, 62], [1, 62, 40], [2, 80, 24]]) {
+    const s = document.createElement('div'); s.className = 'echo'; s.textContent = text; s.style.cssText = `left:${x}%;top:${y}%;--k:${1 - i * 0.28};opacity:${1 - i * 0.22}`
+    C.append(s); sfx.call([-0.4, 0.4, 0.8][i], i > 0); await wait(0.6, true)
+  }
+  await wait(0.7, true)
 }
 export async function caption(text, dur = 1.9) {
   if (G.skip) return

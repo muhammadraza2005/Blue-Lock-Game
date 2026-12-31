@@ -50,8 +50,23 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 | Q | Skip scene |
 | Esc / M | Pause / mute |
 
+### On a phone
+
+The game is played sideways. An upright phone asks you to turn it. These controls appear only on phones and tablets.
+
+| Touch | Action |
+| --- | --- |
+| Left thumb stick | Move. Push to the edge to sprint |
+| Round buttons | First touch, cut, slide, pass, and hold to shoot |
+| Drag anywhere | Aim a shot or move the gloves |
+| Tap a name or a voice | Choose who gets the pass |
+
+To try it on your own phone, run `npm run dev -- --host` and open the network address it prints. The phone has to be on the same Wi-Fi.
+
 ## How it is built
 
+- `src/engine.js`: the clock, the keyboard and mouse, and telling a phone from a laptop
+- `src/touch.js`: the controls and hints for phones
 - `src/portraits.js`: the 2D character rig (faces, hair, hands, boots, poses), used in cutscenes and on the pitch
 - `src/actor.js`: players on the pitch and the ball physics (spin, bounce, rails, nets)
 - `src/stage.js`, `src/art.js`, `src/warm.js`: cutscene cuts, painted places and the yellow cutscene palette

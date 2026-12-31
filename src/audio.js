@@ -35,6 +35,9 @@ function noise({ t = 0, d = 0.2, f = 1200, q = 0.8, v = 0.3, type = 'bandpass', 
   g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + a); g.gain.exponentialRampToValueAtTime(0.0008, T + d)
   s.connect(b).connect(g).connect(bus); s.start(T, Math.random()); s.stop(T + d + 0.02)
 }
+let hushed = false
+/** Hoshima plays in silence. Nobody shouts until ten o'clock. */
+export function hush(v) { hushed = v; if (amb) amb.gain.value = v ? 0.012 : 0.05 }
 export const sfx = {
   kick() { tone(170, { d: 0.16, to: 48, v: 0.8 }); noise({ d: 0.07, f: 2400, v: 0.4 }) },
   shot() { tone(210, { d: 0.32, to: 34, v: 1 }); noise({ d: 0.13, f: 1700, v: 0.7 }); noise({ t: 0.04, d: 0.5, f: 3200, to: 400, v: 0.25 }) },
@@ -63,7 +66,8 @@ export const sfx = {
   ui() { tone(620, { d: 0.07, type: 'triangle', v: 0.2, to: 830 }) },
   fail() { tone(260, { d: 0.5, type: 'sawtooth', v: 0.14, to: 85 }) },
   heart() { tone(62, { d: 0.16, to: 42, v: 0.8 }); tone(56, { t: 0.19, d: 0.18, to: 38, v: 0.6 }) },
-  roar(v = 1) { noise({ d: 2.4, f: 850, q: 0.5, v: 0.55 * v, a: 0.18 }); noise({ d: 2, f: 1700, q: 0.7, v: 0.26 * v, a: 0.28 }) },
+  bell(n = 3) { for (let i = 0; i < n; i++) for (const [f, v] of [[392, 0.4], [784, 0.16], [1046, 0.1], [1567, 0.05]]) tone(f, { t: i * 0.8, d: 2.4, v }) },
+  roar(v = 1) { if (hushed) return; noise({ d: 2.4, f: 850, q: 0.5, v: 0.55 * v, a: 0.18 }); noise({ d: 2, f: 1700, q: 0.7, v: 0.26 * v, a: 0.28 }) },
   /** One footstep on concrete, from one side. */
   step(pan = 0) { if (!ctx) return; const P = ctx.createStereoPanner(); P.pan.value = pan; P.connect(out); tone(150, { d: 0.07, to: 80, v: 0.5, bus: P }); tone(900, { d: 0.03, type: 'square', v: 0.04, bus: P }) },
   rain(v = 1) { noise({ d: 2.6, f: 1900, q: 0.3, v: 0.09 * v, a: 0.7 }) },
@@ -79,6 +83,7 @@ const SONG = {
   match: { bpm: 158, bass: [45, 45, 57, 45, 45, 57, 45, 48, 41, 41, 53, 41, 43, 43, 55, 47], lead: [76, 0, 0, 74, 0, 0, 72, 0, 69, 0, 72, 0, 74, 0, 71, 0], hat: 1, kick: [0, 3, 6, 8, 11], snare: [4, 12] },
   clash: { bpm: 158, bass: [45, 0, 45, 45, 0, 45, 0, 46, 45, 0, 45, 45, 0, 46, 0, 44], lead: [], hat: 2, kick: [0, 6, 8, 14], snare: [4, 12] },
   drums: { bpm: 126, bass: [], lead: [81, 0, 0, 79, 0, 76, 0, 0, 74, 0, 76, 0, 79, 0, 0, 0], hat: 0, kick: [0, 3, 4, 8, 11, 12, 14], snare: [6, 15] },
+  hush: { bpm: 66, bass: [], lead: [81, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0], hat: 0, kick: [], snare: [], pad: 1 },
   tense: { bpm: 80, bass: [33, 0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 0, 0, 0, 0], lead: [], hat: 0, kick: [], snare: [], pad: 1 },
   awake: { bpm: 172, bass: [45, 57, 45, 57, 48, 60, 48, 60, 50, 62, 50, 62, 52, 64, 55, 67], lead: [81, 0, 79, 81, 0, 84, 0, 0, 86, 0, 84, 81, 0, 79, 0, 76], hat: 1, kick: [0, 2, 4, 6, 8, 10, 12, 14], snare: [4, 12] },
 }

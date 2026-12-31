@@ -7,6 +7,7 @@ import { buildRoof, buildTown } from './roof.js'
 import { buildDam, DAM_SEATS } from './dam.js'
 import { buildShipyard, YARD_SEATS } from './shipyard.js'
 import { buildYard, YARD_CROWD } from './yard.js'
+import { buildObservatory, setDome, TERRACE_CROWD } from './observatory.js'
 import { buildFestival, SQUARE_CROWD } from './festival.js'
 import { buildBreakwater, WALL_CROWD } from './breakwater.js'
 import { setRain, setFog } from './weather.js'
@@ -48,6 +49,7 @@ const LATER = {
   yard: { build: () => { buildYard(); crowd(YARD_CROWD, ['#ffd21f', '#fff6dc', '#ff9b3d', '#c4573a', '#e8352b', '#c9b07a']) }, light: 'rain', closed: true, rain: 1, fog: ['#f3dfae', 34, 130] },
   breakwater: { build: () => { buildBreakwater(); crowd(WALL_CROWD, ['#ffd21f', '#e8352b', '#fff6dc', '#c4573a', '#a5346f']) }, light: 'rain', closed: true, fog: ['#f5d791', 3, 16.5] },
   festival: { build: () => { buildFestival(); crowd(SQUARE_CROWD, ['#ffd21f', '#e8352b', '#fff6dc', '#ff9b3d', '#2f9e5b', '#c4573a', '#ffe7a0']) }, light: 'night' },
+  observatory: { build: () => { buildObservatory(); crowd(TERRACE_CROWD, ['#6a58a8', '#ffe7a0', '#fff6e2', '#b9a7e0', '#ffd21f', '#c4573a']) }, light: 'night', enter: () => setDome(false, true) },
 }
 /** 'ferry', 'roof', 'dam' or one of LATER. On the roof everything that should stay level is tilted against the pitch. */
 export function setPlace(name) {

@@ -7,6 +7,7 @@ import { buildRoof, buildTown } from './roof.js'
 import { buildDam, DAM_SEATS } from './dam.js'
 import { buildShipyard, YARD_SEATS } from './shipyard.js'
 import { buildYard, YARD_CROWD } from './yard.js'
+import { buildStorm, roll } from './storm.js'
 import { buildObservatory, setDome, TERRACE_CROWD } from './observatory.js'
 import { buildFestival, SQUARE_CROWD } from './festival.js'
 import { buildBreakwater, WALL_CROWD } from './breakwater.js'
@@ -18,9 +19,9 @@ const box = (x, y, z) => new THREE.BoxGeometry(x, y, z)
 
 const seaVert = `varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`
 
-const tint = { sun: { value: 0 }, night: { value: 0 } }
+const tint = { sun: { value: 0 }, night: { value: 0 }, storm: { value: 0 } }
 let hemi, sun
-/** 'day', 'gold' (late afternoon), 'sunset', 'rain' or 'night' (always warm: lamps under an amber sky) */
+/** 'day', 'gold' (late afternoon), 'sunset', 'rain', 'storm' (orange) or 'night' (always warm: lamps under an amber sky) */
 export function setLight(m) {
   const s = m === 'sunset', g = m === 'gold'
   tint.sun.value = s ? 1 : g ? 0.5 : 0
@@ -28,6 +29,8 @@ export function setLight(m) {
   hemi.color.set(s ? '#ffd9c2' : '#ffffff'); hemi.groundColor.set(s ? '#8a7fb0' : '#a9d6e6'); hemi.intensity = s ? 1.35 : 1.7
   const n = m === 'night'; tint.night.value = n ? 1 : 0
   if (n) { sun.color.set('#ffd08a'); sun.position.set(-12, 30, 10); sun.intensity = 1.9; hemi.color.set('#ffe6bd'); hemi.groundColor.set('#c98f55'); hemi.intensity = 1.55 }
+  tint.storm.value = m === 'storm' ? 1 : 0; if (m === 'storm') tint.night.value = 1
+  if (m === 'storm') { sun.color.set('#ffb765'); sun.position.set(-22, 24, 12); sun.intensity = 1.9; hemi.color.set('#ffe0b0'); hemi.groundColor.set('#c07a45'); hemi.intensity = 1.6 }
   if (m === 'rain') { sun.color.set('#ffe9bd'); sun.intensity = 1.1; hemi.color.set('#fff3d6'); hemi.groundColor.set('#d9c08a'); hemi.intensity = 2.1 }
   if (g) { sun.color.set('#ffdc9a'); hemi.color.set('#fff4d8'); hemi.groundColor.set('#e8c48a') }
 }
@@ -51,18 +54,19 @@ const LATER = {
   festival: { build: () => { buildFestival(); crowd(SQUARE_CROWD, ['#ffd21f', '#e8352b', '#fff6dc', '#ff9b3d', '#2f9e5b', '#c4573a', '#ffe7a0']) }, light: 'night' },
   observatory: { build: () => { buildObservatory(); crowd(TERRACE_CROWD, ['#6a58a8', '#ffe7a0', '#fff6e2', '#b9a7e0', '#ffd21f', '#c4573a']) }, light: 'night', enter: () => setDome(false, true) },
 }
-/** 'ferry', 'roof', 'dam' or one of LATER. On the roof everything that should stay level is tilted against the pitch. */
+/** Lean the pitch. Everything that should stay level turns the other way. */
+function lean(a) { view.slope = a; group.sky.rotation.z = group.env.rotation.z = group.town.rotation.z = -a; camera.up.set(Math.sin(a), Math.cos(a), 0) }
+/** 'ferry', 'storm' (the ferry in mission 10), 'roof', 'dam' or one of LATER. On the roof everything that should stay level is tilted against the pitch. */
 export function setPlace(name) {
   const late = LATER[name]; if (late && !group[name]) gather(name, late.build)
   for (const k in LATER) if (group[k]) group[k].visible = k === name
-  const roof = name === 'roof', a = roof ? 0.13 : 0
-  view.wade = null; late?.enter?.(); setRain(late?.rain || 0); setFog(late?.fog); group.sky.visible = !late?.fog
-  view.slope = a; view.place = name; sea.ferry.value = name === 'ferry' ? 1 : 0
-  group.ferry.visible = name === 'ferry'; group.roof.visible = group.town.visible = roof; group.dam.visible = name === 'dam'
+  const roof = name === 'roof', storm = name === 'storm', aboard = storm || name === 'ferry'
+  view.wade = null; late?.enter?.(); setRain(storm ? 2 : late?.rain || 0); setFog(late?.fog); group.sky.visible = !late?.fog
+  view.place = name; sea.ferry.value = aboard ? 1 : 0; group.env.position.y = 0
+  group.ferry.visible = aboard; group.roof.visible = group.town.visible = roof; group.dam.visible = name === 'dam'
   group.env.visible = name !== 'dam' && !late?.closed
-  group.sky.rotation.z = group.env.rotation.z = group.town.rotation.z = -a
-  camera.up.set(Math.sin(a), Math.cos(a), 0)
-  setLight(late ? late.light : name === 'ferry' ? 'day' : 'gold')
+  lean(roof ? 0.13 : storm ? roll(G.time) : 0)
+  setLight(late ? late.light : storm ? 'storm' : name === 'ferry' ? 'day' : 'gold')
 }
 export function buildWorld() {
   scene.background = new THREE.Color('#bfeaf7')
@@ -84,15 +88,16 @@ export function buildWorld() {
   gather('roof', () => { buildRoof(); crowd(sides, ['#2f9e5b', '#fff6dc', '#ffd21f', '#e8352b', '#8fd19e']) })
   gather('town', () => { buildTown(); crowd(stand, ['#2f9e5b', '#fff6dc', '#2f9e5b', '#ffd21f', '#8fd19e', '#ff9d5c']) })
   gather('dam', () => { buildDam(); crowd(DAM_SEATS, ['#a5346f', '#ffe9c9', '#ffb52e', '#a5346f', '#e8352b', '#d9809f']) })
+  buildStorm(scene); onUpdate(() => { if (view.place === 'storm') { lean(roll(G.time)); group.env.position.y = Math.sin(G.time * 0.8) * 1.3 + 0.8 } })
   setPlace('ferry')
 }
 
 function sky() {
-  const u = { t: { value: 0 }, s: tint.sun, nt: tint.night }
+  const u = { t: { value: 0 }, s: tint.sun, nt: tint.night, st: tint.storm }
   const m = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: u,
     vertexShader: `varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `varying vec3 d; uniform float t; uniform float s; uniform float nt;
+    fragmentShader: `varying vec3 d; uniform float t; uniform float s; uniform float nt; uniform float st;
       float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
       float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       float fb(vec2 p){ return n(p)*.55+n(p*2.1)*.28+n(p*4.3)*.17; }
@@ -102,11 +107,12 @@ function sky() {
         vec2 q=normalize(v.xz+1e-5); vec2 p=vec2(q.x*4.2+q.y*2.6+t*.006, y*7.+q.y*1.7);
         float base=fb(p)+.12-abs(y-.17)*1.5;
         float lit=fb(p+vec2(.09,-.16))+.12-abs(y-.14)*1.5;
-        float cl=smoothstep(.60,.615,base);
+        float cl=smoothstep(.60-st*.2,.615-st*.2,base);
         vec3 cc=mix(vec3(.80,.90,.955),vec3(1.),smoothstep(.60,.61,lit*.5+base*.48));
         vec3 dusk=mix(vec3(1.,.72,.45),vec3(.42,.45,.78),smoothstep(0.,.6,y)); c=mix(c,dusk,s); cc=mix(cc,mix(vec3(.95,.52,.45),vec3(1.,.86,.66),step(.9,cc.r)),s);
         vec3 lampsky=mix(vec3(1.,.80,.47),vec3(.60,.38,.30),smoothstep(0.,.55,y)); c=mix(c,lampsky,nt); cc=mix(cc,mix(vec3(.80,.52,.36),vec3(1.,.83,.56),step(.9,cc.r)),nt);
-        vec2 sq=vec2(atan(v.x,v.z)*60.,v.y*90.); float star=step(.985,h(floor(sq)))*(1.-smoothstep(.1,.3,length(fract(sq)-.5))); c+=nt*star*step(.12,v.y)*vec3(.7,.6,.4);
+        vec2 sq=vec2(atan(v.x,v.z)*60.,v.y*90.); float star=step(.985,h(floor(sq)))*(1.-smoothstep(.1,.3,length(fract(sq)-.5))); c+=(1.-st)*nt*star*step(.12,v.y)*vec3(.7,.6,.4);
+        c=mix(c,mix(vec3(1.,.66,.30),vec3(.56,.27,.19),smoothstep(0.,.5,y)),st); cc=mix(cc,mix(vec3(.50,.26,.20),vec3(.86,.46,.25),step(.62,cc.r)),st);
         c=mix(c,cc,cl*step(.015,v.y));
         gl_FragColor=vec4(c,1.); }`,
   }))

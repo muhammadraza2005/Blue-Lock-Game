@@ -70,6 +70,8 @@ export const sfx = {
   roar(v = 1) { if (hushed) return; noise({ d: 2.4, f: 850, q: 0.5, v: 0.55 * v, a: 0.18 }); noise({ d: 2, f: 1700, q: 0.7, v: 0.26 * v, a: 0.28 }) },
   /** One footstep on concrete, from one side. */
   step(pan = 0) { if (!ctx) return; const P = ctx.createStereoPanner(); P.pan.value = pan; P.connect(out); tone(150, { d: 0.07, to: 80, v: 0.5, bus: P }); tone(900, { d: 0.03, type: 'square', v: 0.04, bus: P }) },
+  /** A wave hits the side of the ship. */
+  wave(pan = 0) { if (!ctx) return; const P = ctx.createStereoPanner(); P.pan.value = pan; P.connect(out); noise({ d: 1.7, f: 520, to: 1500, q: 0.4, v: 0.5, a: 0.12, bus: P }); tone(52, { d: 0.8, to: 30, v: 0.5, bus: P }) },
   rain(v = 1) { noise({ d: 2.6, f: 1900, q: 0.3, v: 0.09 * v, a: 0.7 }) },
   horn() { for (const f of [110, 138.6, 165]) tone(f, { d: 1.9, type: 'sawtooth', v: 0.13, a: 0.09 }) },
 }
@@ -84,6 +86,8 @@ const SONG = {
   clash: { bpm: 158, bass: [45, 0, 45, 45, 0, 45, 0, 46, 45, 0, 45, 45, 0, 46, 0, 44], lead: [], hat: 2, kick: [0, 6, 8, 14], snare: [4, 12] },
   drums: { bpm: 126, bass: [], lead: [81, 0, 0, 79, 0, 76, 0, 0, 74, 0, 76, 0, 79, 0, 0, 0], hat: 0, kick: [0, 3, 4, 8, 11, 12, 14], snare: [6, 15] },
   hush: { bpm: 66, bass: [], lead: [81, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0], hat: 0, kick: [], snare: [], pad: 1 },
+  storm: { bpm: 164, bass: [45, 45, 57, 45, 48, 48, 60, 48, 43, 43, 55, 43, 41, 41, 53, 52], lead: [81, 0, 0, 79, 0, 76, 0, 0, 84, 0, 83, 0, 79, 0, 76, 0], hat: 1, kick: [0, 3, 6, 8, 11, 14], snare: [4, 12, 15] },
+  wind: { bpm: 58, bass: [33, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], lead: [], hat: 0, kick: [], snare: [], pad: 0 },
   tense: { bpm: 80, bass: [33, 0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 0, 0, 0, 0], lead: [], hat: 0, kick: [], snare: [], pad: 1 },
   awake: { bpm: 172, bass: [45, 57, 45, 57, 48, 60, 48, 60, 50, 62, 50, 62, 52, 64, 55, 67], lead: [81, 0, 79, 81, 0, 84, 0, 0, 86, 0, 84, 81, 0, 79, 0, 76], hat: 1, kick: [0, 2, 4, 6, 8, 10, 12, 14], snare: [4, 12] },
 }

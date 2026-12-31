@@ -8,6 +8,7 @@ import { buildDam, DAM_SEATS } from './dam.js'
 import { buildShipyard, YARD_SEATS } from './shipyard.js'
 import { buildYard, YARD_CROWD } from './yard.js'
 import { buildStorm, roll } from './storm.js'
+import { sea as seaSound } from './audio.js'
 import { buildObservatory, setDome, TERRACE_CROWD } from './observatory.js'
 import { buildFestival, SQUARE_CROWD } from './festival.js'
 import { buildBreakwater, WALL_CROWD } from './breakwater.js'
@@ -61,7 +62,7 @@ export function setPlace(name) {
   const late = LATER[name]; if (late && !group[name]) gather(name, late.build)
   for (const k in LATER) if (group[k]) group[k].visible = k === name
   const roof = name === 'roof', storm = name === 'storm', aboard = storm || name === 'ferry'
-  view.wade = null; late?.enter?.(); setRain(storm ? 2 : late?.rain || 0); setFog(late?.fog); group.sky.visible = !late?.fog
+  seaSound(!storm); view.wade = null; late?.enter?.(); setRain(storm ? 2 : late?.rain || 0); setFog(late?.fog); group.sky.visible = !late?.fog
   view.place = name; sea.ferry.value = aboard ? 1 : 0; group.env.position.y = 0
   group.ferry.visible = aboard; group.roof.visible = group.town.visible = roof; group.dam.visible = name === 'dam'
   group.env.visible = name !== 'dam' && !late?.closed

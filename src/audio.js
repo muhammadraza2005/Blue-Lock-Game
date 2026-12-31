@@ -1,5 +1,5 @@
 // All sound is synthesised here: no samples, no licensed audio.
-let ctx, out, noiseBuf, musicBus, amb
+let ctx, out, noiseBuf, musicBus, amb, gate, seaOn = true
 let mode = 'off', stepN = 0, nextT = 0
 export let muted = false
 export function initAudio() {
@@ -13,9 +13,10 @@ export function initAudio() {
   // sea and crowd bed
   const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true
   const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520
+  gate = ctx.createGain(); gate.gain.value = seaOn ? 1 : 0
   amb = ctx.createGain(); amb.gain.value = 0.05
   const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 0.13; lg.gain.value = 0.025; l.connect(lg).connect(amb.gain); l.start()
-  n.connect(f).connect(amb).connect(out); n.start()
+  n.connect(f).connect(amb).connect(gate).connect(out); n.start()
   nextT = ctx.currentTime + 0.1
   setInterval(tick, 40)
 }
@@ -35,6 +36,8 @@ function noise({ t = 0, d = 0.2, f = 1200, q = 0.8, v = 0.3, type = 'bandpass', 
   g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + a); g.gain.exponentialRampToValueAtTime(0.0008, T + d)
   s.connect(b).connect(g).connect(bus); s.start(T, Math.random()); s.stop(T + d + 0.02)
 }
+/** The low rumble of the sea under every match. Mission 10 plays without it. */
+export function sea(on) { seaOn = on; if (gate) gate.gain.value = on ? 1 : 0 }
 let hushed = false
 /** Hoshima plays in silence. Nobody shouts until ten o'clock. */
 export function hush(v) { hushed = v; if (amb) amb.gain.value = v ? 0.012 : 0.05 }
@@ -70,8 +73,6 @@ export const sfx = {
   roar(v = 1) { if (hushed) return; noise({ d: 2.4, f: 850, q: 0.5, v: 0.55 * v, a: 0.18 }); noise({ d: 2, f: 1700, q: 0.7, v: 0.26 * v, a: 0.28 }) },
   /** One footstep on concrete, from one side. */
   step(pan = 0) { if (!ctx) return; const P = ctx.createStereoPanner(); P.pan.value = pan; P.connect(out); tone(150, { d: 0.07, to: 80, v: 0.5, bus: P }); tone(900, { d: 0.03, type: 'square', v: 0.04, bus: P }) },
-  /** A wave hits the side of the ship. */
-  wave(pan = 0) { if (!ctx) return; const P = ctx.createStereoPanner(); P.pan.value = pan; P.connect(out); noise({ d: 1.7, f: 520, to: 1500, q: 0.4, v: 0.5, a: 0.12, bus: P }); tone(52, { d: 0.8, to: 30, v: 0.5, bus: P }) },
   rain(v = 1) { noise({ d: 2.6, f: 1900, q: 0.3, v: 0.09 * v, a: 0.7 }) },
   horn() { for (const f of [110, 138.6, 165]) tone(f, { d: 1.9, type: 'sawtooth', v: 0.13, a: 0.09 }) },
 }

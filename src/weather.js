@@ -15,7 +15,8 @@ function build() {
   const o = new THREE.Matrix4(), q = new THREE.Quaternion(), wrap = (v, c) => ((v - c) % 30 + 45) % 30 - 15 + c
   let hiss = 9
   onUpdate((dt, real) => {
-    if (view.rain && (hiss += real) > 1.3) { hiss = 0; sfx.rain(view.rain) }
+    // the storm in mission 10 is silent, because its hiss never stopped
+    if (view.rain === 1 && (hiss += real) > 1.3) { hiss = 0; sfx.rain() }
     lines.visible = rings.visible = !!view.rain; if (!view.rain || view.hidden) return
     const a = g.attributes.position.array, c = camera.position, slant = view.rain > 1 ? 0.22 : 0.05
     drops.forEach((d, i) => {

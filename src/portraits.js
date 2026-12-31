@@ -105,6 +105,7 @@ const MOOD = {
   calm: { o: 1, iris: 1, bi: 0, bo: 0, press: 0, m: ['flat', 'talk'] },
   think: { o: 0.8, iris: 1, bi: 5, bo: 3, press: 0.1, m: ['flat', 'talk'] },
   hurt: { o: 0.74, iris: 1, bi: -11, bo: 9, press: 0, m: ['low', 'talk'], shade: 0.16, wet: 1 },
+  cry: { o: 0.5, iris: 1, bi: -16, bo: 9, press: 0, m: ['low', 'low'], wet: 1, tears: 1, flush: 1 },
   shock: { o: 1.3, iris: 0.6, bi: -14, bo: -9, press: 0, m: ['oh', 'talk'], shade: 0.2, sweat: 1 },
   angry: { o: 0.8, iris: 0.84, bi: 16, bo: -4, press: 0.6, m: ['tight', 'snarl'], shade: 0.26, furrow: 1 },
   snap: { o: 0.9, iris: 0.78, bi: 17, bo: -7, press: 0.55, m: ['snarl', 'grit'], furrow: 1, flush: 1, jaw: 5 },
@@ -447,6 +448,7 @@ function head(id, mood, n, talk, t = 0) {
   <g class="${talk ? 'mouth-a' : ''}">${mouth(m.m[0])}</g>${talk ? `<g class="mouth-b">${mouth(m.m[1])}</g>` : ''}
   ${id === 'gou' ? '' : `<g transform="translate(${t * 9} 0)">${h.front(c)}</g>`}
   ${m.strain ? ln(`M${200 - Math.sign(t || 1) * 60} 178 l-8 9 l9 5 l-7 10`, 3.2, 0.85) : ''}
+  ${m.tears ? [-1, 1].map((s) => { const x = F(s * c.e.x + s * 6), y = c.e.y + 17; return `<path d="M${x} ${y} Q${x + s * 5} ${y + 24} ${x + s * 3} ${y + 46}" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" opacity=".85"/>` + p(`M${x + s * 3} ${y + 40} q7 12 0 17 q-8 -4 0 -17Z`, '#fffaf0', 2) }).join('') : ''}
   ${m.sweat ? p(`M${200 + (t < 0 ? -1 : 1) * 62} 196 q12 18 3 27 q-12 2 -12 -11 q2 -9 9 -16Z`, '#d6f4ff', 2.8) : ''}`
 }
 
@@ -543,6 +545,7 @@ export const POSES = {
   fist: { up: 2, hd: [4, 10, 3], eR: [376, 566], hR: [290, 474], tR: 'fist', front: 'R' },
   cross: { hd: [0, 4, -3], eL: [48, 560], hL: [226, 548], eR: [352, 560], hR: [170, 572], front: 'LR' },
   gasp: { up: 2, hd: [2, 6, 3], eL: [66, 566], hL: [174, 366], eR: [334, 566], hR: [230, 366], tL: 'open', tR: 'open', front: 'LR' },
+  thread: { up: 2, hd: [6, 2, 5], eR: [388, 550], hR: [430, 416], tR: 'fist', strand: [430, 400], eL: [16, 545], hL: [116, 640] },
   token: { up: -3, hd: [6, 2, 5], eR: [388, 550], hR: [430, 416], tR: 'open', coin: [448, 300], eL: [16, 545], hL: [116, 640] },
   wave: { up: 3, hd: [4, 0, 5], eR: [410, 380], hR: [470, 230], tR: 'open', eL: [16, 530], hL: [116, 632] },
   rage: { up: 6, su: -16, hd: [22, 22, 5], eL: [2, 500], hL: [-24, 640], tL: 'fist', eR: [398, 500], hR: [424, 640], tR: 'fist', kL: [118, 925], fL: [80, 1165], kR: [286, 925], fR: [322, 1165] },
@@ -633,6 +636,7 @@ export function figure(id, mood = 'calm', pose = 'stand', { back = false, talk =
     ${HD}${back ? headBack(id) : head(id, mood, n, talk, turn)}</g>
     ${c.hood && !back ? `<g transform="translate(${q.hd[0]} ${q.hd[1]}) rotate(${q.hd[2]} 200 345) translate(24 42) scale(.88)">${p('M200 40 Q92 44 92 190 Q92 300 128 372 L272 372 Q308 300 308 190 Q308 44 200 40Z', '#6d7a8c')}${p('M200 92 Q132 96 132 206 Q134 300 168 346 L232 346 Q266 300 268 206 Q268 96 200 92Z', '#1a2233')}${flat('M176 318 Q200 330 224 318 L214 346 Q200 354 186 346Z', '#7d7480')}</g>` : ''}
     ${lf ? arm('L') : ''}${rf ? arm('R') : ''}
+    ${q.strand ? ['stroke="' + INK + '" stroke-width="15"', 'stroke="#ff2b3a" stroke-width="8"'].map((s) => `<path d="M${q.strand[0]} ${q.strand[1]} q-34 -70 6 -96 q40 -20 34 22 M${q.strand[0] + 6} ${q.strand[1] + 40} q40 30 26 84 q-10 34 12 62" fill="none" stroke-linecap="round" ${s}/>`).join('') : ''}
     ${q.coin ? `<g class="coin" transform="translate(${q.coin[0]} ${q.coin[1]})"><g><circle r="26" fill="#ffd21f" stroke="${INK}" stroke-width="4"/><circle r="17" fill="none" stroke="#b98a00" stroke-width="3"/><path d="M0 -10 V10 M-8 3 q8 11 16 0" stroke="#b98a00" stroke-width="3" fill="none"/></g></g>` : ''}</g>
   ${q.shirt ? shirtArt() : ''}${q.fish ? fishArt(462, 404) : ''}
   ${q.ball ? ballArt(...q.ball, 50) : ''}

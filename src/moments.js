@@ -475,21 +475,21 @@ export async function mateScores({ who, from = 'jun', to, carry, at, T = 0.75, s
 const SLOTS = [[19, 47], [81, 47], [36, 72], [64, 72]]
 /**
  * Jun has his back to goal and cannot see Oda. Her shout comes first; the wall copies it from other sides.
- * Point the mouse at her voice and press E. quiet: she says it once, softly, and there is no wall to copy it. hard: the copies look the same, so only the order and the sound help.
+ * Point the mouse at her voice and press E. quiet: she says it once, softly, and there is no wall to copy it. ahead: he looks up the pitch instead, and only one voice, on the right, gets through the storm. hard: the copies look the same, so only the order and the sound help.
  */
-export async function theCall({ defenders, task, hard = false, quiet = false, waves = 4, hold = 1.9 }) {
-  const J = A.jun; J.show(false); J.stop(); G.scale = 0.55
+export async function theCall({ defenders, task, hard = false, quiet = false, ahead = false, waves = 4, hold = 1.9 }) {
+  const J = A.jun, D = ahead ? -1 : 1; J.show(false); J.stop(); G.scale = 0.55
   base(task, [['Mouse', 'Point at her voice'], ['E', 'Pass']]); ball.give(J)
-  cam.p.set(J.pos.x, 1.62, J.pos.z); cam.l.set(J.pos.x, 1.2, J.pos.z + 8)
-  mode = fpv(() => V(J.pos.x - mouse.x * 2.4, 1.15 + mouse.y * 0.5, J.pos.z + 8), 8)
-  defenders.forEach((d, i) => { d.show(true); d.place(J.pos.x + (i - (defenders.length - 1) / 2) * 3.4, J.pos.z + 6.5, Math.PI); d.run(d.pos.x * 0.55 + J.pos.x * 0.45, J.pos.z + 2.3, 0.75) })
+  cam.p.set(J.pos.x, 1.62, J.pos.z); cam.l.set(J.pos.x, 1.2, J.pos.z + 8 * D)
+  mode = fpv(() => V(J.pos.x - mouse.x * 2.4 * D, 1.15 + mouse.y * 0.5, J.pos.z + 8 * D), 8)
+  defenders.forEach((d, i) => { d.show(true); d.place(J.pos.x + (i - (defenders.length - 1) / 2) * 3.4, J.pos.z + 6.5 * D, ahead ? 0 : Math.PI); d.run(d.pos.x * 0.55 + J.pos.x * 0.45, J.pos.z + 2.3 * D, 0.75) })
   lines({ color: 'rgba(255,250,235,.8)', n: 50, inner: 0.5 })
   let words = [], last = -1, wave = -1, t = 0, sel = null
   const next = () => {
     words.forEach((w) => w.n.remove()); words = []; t = 0; wave++; if (wave >= waves) return
-    let real; do real = Math.floor(Math.random() * 4); while (real === last); last = real
+    let real; do real = Math.floor(Math.random() * 4); while (real === last); if (ahead) real = 1; last = real
     const rest = [0, 1, 2, 3].filter((i) => i !== real).sort(() => Math.random() - 0.5).slice(0, wave ? 3 : 2)
-    words = (quiet ? [real] : [real, ...rest]).map((s, i) => { const n = add('call' + (i && !hard ? ' copy' : '') + (quiet ? ' soft' : ''), quiet ? 'Jun.' : 'Jun!'); n.style.left = SLOTS[s][0] + '%'; n.style.top = SLOTS[s][1] + '%'; n.dataset.real = i ? '' : 1; return { n, s, at: i ? 0.3 + i * (hard ? 0.2 : 0.24) : 0.12, on: false, real: !i } })
+    words = (quiet || ahead ? [real] : [real, ...rest]).map((s, i) => { const n = add('call' + (i && !hard ? ' copy' : '') + (quiet ? ' soft' : ''), quiet ? 'Jun.' : ahead ? 'JUN!' : 'Jun!'); n.style.left = SLOTS[s][0] + '%'; n.style.top = SLOTS[s][1] + '%'; n.dataset.real = i ? '' : 1; return { n, s, at: i ? 0.3 + i * (hard ? 0.2 : 0.24) : 0.12, on: false, real: !i } })
   }
   next()
   const r = await new Promise((res) => {
@@ -545,6 +545,13 @@ export async function celebrate(hold = 3.1, who = 'jun', shout) {
 
 // ---------- flashback: the penalty ----------
 let S
+/** The same picture twice: the wet school pitch from the first scene, or the deck, seen from the goal. */
+export async function cutTo(school, sec, act) {
+  clearHud(); fp.innerHTML = ''; view.hidden = false; cam.fov = 34
+  if (school) { view.scene = S.scene; S.kicker.place(1.5, -14.6, 0); S.ball.place(0, 0.115, -11); cam.p.set(-0.5, 1.15, -6.4); cam.l.set(0.75, 0.95, -13); if (act) S.kicker.go(0.5, -12, 2.6) }
+  else { view.scene = scene; A.jun.show(false); A.toma.place(1.5, 7.1, 0); ball.place(0, 0.115, 10.7); cam.p.set(-0.5, 1.15, 15.3); cam.l.set(0.75, 0.95, 8.7); if (act) A.toma.go(0.5, 9.7, 2.6) }
+  mode = () => { cam.fov -= 0.02 }; sfx.heart(); await wait(sec, true); view.scene = scene
+}
 export const setSchool = (s) => { S = s }
 /** First person in goal. Follow the ball with the gloves. */
 export async function penalty() {

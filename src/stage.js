@@ -119,7 +119,7 @@ export async function say(o) {
   if (view.rain && !ART[o.bg]) C.insertAdjacentHTML('beforeend', '<div class="rainfall"></div>')
   const ln = document.createElement('div'); ln.className = 'line ' + kind
   ln.style.cssText = `--lx:${o.lx || (o.vs ? (right ? 46 : 55) : right ? 29 : 70)}%;--ly:${o.ly || (o.vs ? 82 : 60)}%`
-  const nm = document.createElement('div'); nm.className = 'nm'; nm.append(flagEl(c.flag, 22), /^(Capt|Coach)/.test(c.name) ? c.name : c.name.split(' ')[0])
+  const nm = document.createElement('div'); nm.className = 'nm'; nm.append(flagEl(c.flag, 22), o.name || /^(Capt|Coach)/.test(c.name) ? o.name || c.name : c.name.split(' ')[0])
   const tx = document.createElement('div'); tx.className = 'tx'; tx.setAttribute('aria-label', o.text)
   ln.append(nm, tx); C.append(ln)
   C.insertAdjacentHTML('beforeend', '<div class="nextkey"><kbd>Space</kbd> Next</div><button class="skip">Skip scene (Q)</button>')

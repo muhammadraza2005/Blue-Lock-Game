@@ -241,9 +241,10 @@ function flash(n, t) { const o = n.dataset.o || (n.dataset.o = n.textContent); n
  * First person. scripted 'save': any shot on target counts and the keeper gets to it. Otherwise beat his lean.
  * scripted 'tip': he pushes it over the bar. 'bar': it hits the bar. calls: Oda shouts for the ball, but Jun is not listening and E does nothing.
  * eye: Keeper's Eye. He stands still until he commits. Wait for the yellow foot, then shoot to the other side.
+ * flat: he stands with both feet flat and does not lean. Only a low shot to his left goes in.
  * block: a defender who gets her face in the way of any shot on target. feints: how often he pretends first. talk: [seconds, mood, text] lines he says while you wait.
  */
-export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = false, feints = 0, talk = [], block = null, calls = false }) {
+export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = false, feints = 0, talk = [], block = null, calls = false, flat = false }) {
   const J = A.jun, K = A[rival.keeper]; J.show(false); J.stop()
   J.pos.x = THREE.MathUtils.clamp(J.pos.x, -8, 8); if (J.pos.z > -7) J.pos.z = -7
   base(task, [['Mouse', 'Aim'], ['Hold F', eye ? 'Charge and wait' : 'Charge, release to shoot'], ...(eye ? [['Release', 'Shoot when his foot turns yellow']] : []), ...(calls ? [['E', 'Pass to Oda']] : [])])
@@ -252,13 +253,13 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
   ball.place(foot.x, foot.y, foot.z)
   const gz = -22, leg = boot()
   cam.p.set(J.pos.x, 1.7, J.pos.z + 0.6)
-  mode = fpv(() => V(mouse.x * 0.7 + J.pos.x * 0.12, 0.75 + mouse.y * 0.25, gz), 9, eye ? 34 : 58) // Keeper's Eye looks closer at the keeper
+  mode = fpv(() => V(mouse.x * 0.7 + J.pos.x * 0.12, 0.75 + mouse.y * 0.25, gz), 9, eye || flat ? 34 : 58) // Keeper's Eye looks closer at the keeper
   const aim = add('aim', `<svg viewBox="-32 -32 64 64"><g fill="none" stroke="#10213f" stroke-width="9"><circle r="20"/><path d="M0 -31 V-12 M0 31 V12 M-31 0 H-12 M31 0 H12"/></g><g fill="none" stroke="#ffd21f" stroke-width="4"><circle r="20"/><path d="M0 -29 V-12 M0 29 V12 M-29 0 H-12 M29 0 H12"/></g></svg>`)
   const pw = add('power', '<b></b>'), pb = pw.firstElementChild
   lines({ color: 'rgba(255,255,255,.9)', n: 60, inner: 0.42 }); G.scale = 0.35; K.act('ready'); sfx.heart()
   const ray = new THREE.Raycaster(), pl = new THREE.Plane(V(0, 0, 1), -gz), hit = V(0, 0, 0)
   let t = 0, pow = 0, charging = false, lean = 0, beat = 0
-  const feet = eye ? [-1, 1].map((s) => { const n = add('foot'); n.dataset.s = s; return n }) : []
+  const feet = eye || flat ? [-1, 1].map((s) => { const n = add('foot'); n.dataset.s = s; return n }) : []
   const E = { s: 'wait', t: 0, for: 1.7, side: Math.random() < 0.5 ? -1 : 1, feints }
   const lead = [...talk]
   // Oda calls and calls. Nothing the player presses makes Jun hear it
@@ -285,7 +286,8 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
       // Gou shifts his weight from side to side: he can only push off the way he is leaning
       if (lead.length && t > lead[0][0]) { const [, m, x] = lead.shift(); bark(rival.keeper, m, x, 1.9) }
       if (shout && (since += real) > 1.05) { since = 0; sfx.call(-0.7); shout.classList.remove('on'); void shout.offsetWidth; shout.classList.add('on'); shout.style.opacity = '' }
-      if (eye) readKeeper(real)
+      if (flat) { K.pos.x = J.pos.x * 0.14; K.tilt = 0; feet.forEach((n) => { n.className = 'foot feint'; project(V(K.pos.x + +n.dataset.s * 0.42, 0.06, K.pos.z + 0.2), n) }) }
+      else if (eye) readKeeper(real)
       else { lean = Math.sin(t * 2.5 + 0.6); K.pos.x = J.pos.x * 0.14 + lean * 0.75; K.tilt = -lean * 0.24 }
       ray.setFromCamera(mouse, camera); ray.ray.intersectPlane(pl, hit)
       aim.style.left = `${(mouse.x * 0.5 + 0.5) * 100}%`; aim.style.top = `${(-mouse.y * 0.5 + 0.5) * 100}%`
@@ -305,6 +307,7 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
   const on = Math.abs(to.x) < 2.4 && to.y < 2.2
   const sideOf = Math.sign(to.x - K.pos.x), withLean = eye ? !planted || sideOf === E.side : sideOf === Math.sign(lean)
   const gap = Math.abs(to.x - K.pos.x), reach = (withLean ? 2.7 : 0.95) + (pow < 0.5 ? 0.7 : 0)
+  if (flat) return low(to, on, T0(J, to, pow), pow)
   if (block && on) return blocked(block, to, T0(J, to, pow))
   if (scripted === 'bar' && on) { to.y = 2.34; to.x = clampN(to.x, -1.6, 1.6) }
   const saved = on && scripted !== 'bar' && (scripted === 'save' || scripted === 'tip' || gap < reach)
@@ -330,6 +333,15 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
 }
 
 const T0 = (J, to, pow) => J.pos.distanceTo(to) / lerp(17, 34, pow)
+/** Wataru goes the right way every time. Only his left knee can be beaten. */
+async function low(to, on, T, pow) {
+  const J = A.jun, K = A[rival.keeper], s = Math.sign(to.x - K.pos.x) || 1, weak = on && to.x > 0.85 && to.y < 0.85
+  G.scale = 0.42; K.dive = s; K.act('dive'); K.run(to.x - s * 0.85, -21.4, on ? 11 : 5); ball.color('#ffd21f'); mode = fpv(() => ball.pos, 12, 40)
+  await ball.kick(on && !weak ? V(to.x, to.y, -21.3) : to, T, { curl: clampN(to.x, -1, 1) * 4 })
+  if (weak) { K.act('slump'); score.g++; popScore(); cam.shake = 0.3; await wait(1.1, true); G.scale = 1; return { ok: true } }
+  if (on) { sfx.save(); cam.shake = 0.2; ball.roll(V(s * 7, 3, 5)); await wait(0.35, true) } else { sfx.fail(); ball.roll(V(to.x * 0.3, 4, -12)) }
+  G.scale = 1; await toast(on ? 'Saved' : pow > 0.88 ? 'Too much power' : 'Wide', 'r', on ? 'He told you himself. Low, on his left. That is your right.' : 'Release in the yellow, inside the posts.', 2); return { ok: false }
+}
 /** The keeper is beaten, but somebody is standing on the line. */
 async function blocked(id, to, T) {
   const B = A[id], K = A[rival.keeper], s = Math.sign(to.x - K.pos.x) || 1
@@ -435,6 +447,7 @@ export async function attack({ task, script, gap = 2.1 }) {
       for (const [i, m] of rival.squad.filter((x) => x !== rival.keeper && x !== a.id).slice(0, 3).entries()) if (A[m] !== a) A[m].run(a.pos.x + (i - 1) * 1.1, a.pos.z - 1.1 - (i % 2) * 0.5, 6)
       await wait(2.1, true)
   }
+  api.goal = (a) => { over = true; return goal(a) }
   Object.assign(api, { slow: (v) => { G.scale = v }, wait, bark })
   await script(api)
   offU(); offK(); edge.remove(); J.stop(); G.scale = 1
@@ -446,13 +459,13 @@ export function echoWord(text, p, { d = 1.3, faint = false } = {}) {
   const off = onUpdate((_, r) => { t += r; project(p, n); if (t > d || !n.isConnected) { off(); n.remove() } })
 }
 
-/** Jun's pass finds a teammate, who scores in front of the player. from: who passes. carry: where he runs first, at speed. falls: he hits it too hard. */
-export async function mateScores({ who, from = 'jun', to, carry, at, T = 0.75, speed = 7.6, falls = false, text }) {
+/** Jun's pass finds a teammate, who scores in front of the player. from: who passes. carry: where he runs first, at speed. falls: he hits it too hard. high: a cross through the air, met with the head. */
+export async function mateScores({ who, from = 'jun', to, carry, at, T = 0.75, speed = 7.6, falls = false, high = false, text }) {
   const O = A[who], J = A[from], K = A[rival.keeper]; J.show(true); J.stop(); ball.owner && ball.place(J.pos.x, 0.115, J.pos.z - 0.6)
   ball.color('#ffd21f'); clearHud(); base(text, []); follow(8.5, 3.2); J.face(O.pos); J.act('kick'); sfx.kick()
-  O.go(to[0], to[1] - 0.3, Math.hypot(O.pos.x - to[0], O.pos.z - to[1]) / T); await ball.pass(V(to[0], 0.115, to[1]), T)
+  O.go(to[0], to[1] - 0.3, Math.hypot(O.pos.x - to[0], O.pos.z - to[1]) / T); await (high ? ball.kick(V(to[0], 2, to[1]), T, { curl: 3 }) : ball.pass(V(to[0], 0.115, to[1]), T))
   if (carry) { ball.give(O); sfx.touch(); K.run(carry[0] * 0.2, -21, 3); await O.go(...carry, speed) }
-  O.stop(); O.face(V(0, 0, -22)); O.act(falls ? 'slide' : 'kick'); sfx.shot(); cam.shake = 0.3; G.scale = 0.42
+  O.stop(); O.face(V(0, 0, -22)); O.act(high ? 'cheer' : falls ? 'slide' : 'kick'); sfx.shot(); cam.shake = 0.3; G.scale = 0.42
   K.dive = -Math.sign(at[0]); K.act('dive'); K.run(K.pos.x - Math.sign(at[0]) * 1.2, -21.4, 6)
   await ball.kick(V(at[0], at[1], -22), 0.55, { curl: Math.sign(at[0]) * 5 })
   score.g++; popScore(); sfx.roar(1); cheer(3); cam.shake = 0.4; await wait(0.8, true); G.scale = 1; K.pose = null

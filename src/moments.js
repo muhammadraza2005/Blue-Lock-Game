@@ -1,32 +1,45 @@
 // The playable parts: receiving a pass, running with the ball, passing and shooting.
 import * as THREE from 'three'
-import { G, camera, keys, mouse, onPress, onUpdate, wait, damp, lerp, ease } from './engine.js'
+import { G, camera, keys, mouse, onPress, onUpdate, wait, damp, lerp, ease, view, scene } from './engine.js'
+import { bust, CAST } from './portraits.js'
+import { GLOVE } from './art.js'
 import { speedLines } from './stage.js'
 import { sfx } from './audio.js'
-import { cheer } from './world.js'
+import { cheer, hitNet } from './world.js'
 
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v))
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
 const $ = (id) => document.getElementById(id)
 const hud = $('hud'), fp = $('fp'), world = $('world'), linesCv = $('lines')
 let A, ball
-export const setActors = (a, b) => { A = a; ball = b }
+export const setActors = (a, b) => {
+  A = a; ball = b
+  ball.on = { net: (s, x, y) => { hitNet(s, x, y); sfx.net() }, rail: () => { if (ball.speed > 3) sfx.rail() }, bounce: (v) => { if (v > 1.6) sfx.touch() } }
+}
 export const stats = { retries: 0, best: null, dead: 0, shot: 0 }
 
 // ---------- HUD ----------
 export const score = { g: 0, i: 0, min: 0 }
 function base(task, help) {
   hud.hidden = false
-  hud.innerHTML = `<div class="score"><span><i style="background:#ffd21f"></i>GUL</span><span class="n">${score.g} – ${score.i}</span><span>IRQ<i style="background:#e8352b"></i></span><span class="min">${score.min}'</span></div>
+  hud.innerHTML = `<div class="score"><span><i style="background:#ffd21f"></i>KAM</span><span class="n">${score.g} – ${score.i}</span><span>TET<i style="background:#c9202b"></i></span><span class="min">${score.min}'</span></div>
   <div class="task">${task}</div><div class="help">${help.map(([k, t]) => `<div data-k="${k}"><kbd>${k}</kbd>${t}</div>`).join('')}</div>`
 }
 const add = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; hud.append(d); return d }
-export const clearHud = () => { hud.hidden = true; hud.innerHTML = ''; fp.innerHTML = ''; lines(null) }
+export const clearHud = () => { hud.hidden = true; hud.innerHTML = ''; fp.innerHTML = ''; lines(null); barks.replaceChildren() }
 function project(p, node, oy = 0) {
   const v = p.clone(); v.y += oy; v.project(camera)
   const off = v.z > 1
   node.style.left = `${THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * 100, 5, 95)}%`
   node.style.top = `${THREE.MathUtils.clamp((-v.y * 0.5 + 0.5) * 100, 14, 92)}%`
   node.style.visibility = off ? 'hidden' : ''
+}
+/** A character calls out during play: small face, short line, never stops the game. */
+const barks = document.createElement('div'); barks.id = 'barks'; document.body.append(barks)
+export function bark(who, mood, text, d = 2.4) {
+  const n = document.createElement('div'); n.className = 'bark talking'; n.style.setProperty('--c', CAST[who].bg)
+  n.innerHTML = `<div class="face">${bust(who, mood, 0.4)}</div><p>${text}</p>`; barks.replaceChildren(n); sfx.talk(who === 'oda' ? 1.5 : 1)
+  wait(0.9, true).then(() => n.classList.remove('talking')); wait(d, true).then(() => n.remove())
 }
 export async function toast(t, cls = '', sub = '', d = 0.9) { const n = add('toast ' + cls, t + (sub ? `<small>${sub}</small>` : '')); await wait(d, true); n.remove() }
 
@@ -70,10 +83,10 @@ function boot() {
 
 // ---------- 1. first touch ----------
 /** Ball flies to Jun. Press Space as the ring meets the circle. need: seconds of allowed error. */
-export async function touch({ from, time = 1.5, arc = 1.5, need = 0.2, perfect = 0.075, slow = 1, task, awakened = false, chasers = [] }) {
+export async function touch({ from, time = 1.5, need = 0.2, perfect = 0.075, slow = 1, task, awakened = false, chasers = [] }) {
   base(task, [['Space', 'First touch']])
   const J = A.jun; J.show(false); J.stop()
-  ball.place(from.x, from.y, from.z)
+  ball.place(from.x, from.y, from.z); ball.color('#ffffff')
   const foot = V(J.pos.x, 0.25, J.pos.z - 1.0)
   cam.p.set(J.pos.x, 1.62, J.pos.z); cam.l.copy(ball.pos)
   mode = fpv(() => V(lerp(ball.pos.x, foot.x, 0.25), ball.pos.y * 0.7 + 0.1, ball.pos.z), 14)
@@ -83,7 +96,7 @@ export async function touch({ from, time = 1.5, arc = 1.5, need = 0.2, perfect =
   if (awakened) lines({ color: 'rgba(255,255,255,.95)', n: 70, inner: 0.36, y: 0.55 })
   await wait(0.45, true)
   sfx.kick(); G.scale = slow
-  ball.fly(foot, time, arc)
+  ball.kick(foot, time)
   return new Promise((res) => {
     let t = 0, over = false
     const end = async (grade, err) => {
@@ -236,18 +249,120 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint }) {
   const T = J.pos.distanceTo(to) / speed
   G.scale = 0.55
   K.dive = saved ? sideOf : withLean ? sideOf : Math.sign(lean); K.act('dive')
-  if (saved) K.run(to.x - sideOf * 0.8, -21.5, 12); else K.run(K.pos.x + K.dive * 1.3, -21.5, 7)
+  if (saved) K.run(to.x - sideOf * 0.8, -21.4, 12); else K.run(K.pos.x + K.dive * 1.3, -21.5, 7)
   const target = saved ? V(to.x, to.y, -21.3) : to
   mode = fpv(() => ball.pos, 12)
-  await ball.fly(target, T, 0.15)
+  ball.color('#ffd21f'); await ball.kick(target, T, { curl: clampN(to.x - J.pos.x * 0.2, -1, 1) * 7 })
   if (saved) {
     sfx.save(); cam.shake = 0.2; ball.roll(V(sideOf * 7, 3, 5)); await wait(0.35, true); G.scale = 1
     if (scripted === 'save') return { ok: true, saved: true }
     await toast('Saved', 'r', pow < 0.5 ? 'More power, and shoot away from his lean.' : 'He was leaning that way. Go the other side.', 1.8); return { ok: false }
   }
   if (!on) { G.scale = 1; ball.roll(V(to.x * 0.3, 4, -12)); sfx.fail(); await toast(to.y >= 2.2 ? 'Over the bar' : 'Wide', 'r', pow > 0.88 ? 'Too much power. Release in the yellow.' : 'Keep the aim inside the posts.', 1.6); return { ok: false } }
-  sfx.net(); sfx.roar(1); cheer(3); cam.shake = 0.4; ball.roll(V(0, 1, -7)); await wait(0.5, true); G.scale = 1
+  score.g++; popScore(); sfx.roar(1); cheer(3); cam.shake = 0.4; await wait(0.7, true); G.scale = 1
   return { ok: true }
+}
+
+function popScore() { const n = hud.querySelector('.score .n'); if (!n) return; n.textContent = `${score.g} – ${score.i}`; n.classList.remove('pop2'); void n.offsetWidth; n.classList.add('pop2') }
+
+// ---------- watching and chasing ----------
+/** Broadcast-style camera that stays with the ball. */
+export function follow(dz = 8, h = 3.4) {
+  mode = (dt, real) => {
+    const b = ball.pos
+    cam.p.lerp(V(b.x * 0.75, h, b.z + dz), 1 - Math.exp(-4 * real)); cam.l.lerp(V(b.x, 0.9 + b.y * 0.4, b.z - Math.sign(dz) * 2), 1 - Math.exp(-7 * real)); cam.fov = damp(cam.fov, 48, 4, real)
+  }
+}
+const arrive = (a, x, z, sp) => a.go(x, z, sp)
+const dist = (a, x, z) => Math.hypot(a.pos.x - x, a.pos.z - z)
+
+/**
+ * The other team has the ball and everything happens live on the pitch. The player keeps control of Jun
+ * and can chase, but the run is always just out of reach, so the story stays the same for everyone.
+ */
+export async function attack({ task, script, gap = 2.1 }) {
+  const J = A.jun; J.show(true); fp.innerHTML = ''; clearHud(); G.scale = 1
+  base(task, [['WASD', 'Move'], ['Shift', 'Sprint'], ['Space', 'Slide']])
+  ball.color('#ff5a4a')
+  const edge = add('edgeball', '<svg viewBox="0 0 40 40"><path d="M6 6 L34 20 L6 34Z" fill="#ffd21f" stroke="#141c33" stroke-width="4" stroke-linejoin="round"/></svg>')
+  let slide = 0, over = false, focus = 0, yaw = Math.atan2(J.pos.x - ball.pos.x, J.pos.z - ball.pos.z)
+  mode = (dt, real) => {
+    const b = ball.pos, dx = b.x - J.pos.x, dz = b.z - J.pos.z, D = Math.hypot(dx, dz)
+    if (D > 1.2) { const want = Math.atan2(-dx, -dz); yaw += (((want - yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * (1 - Math.exp(-3.2 * real)) }
+    focus = damp(focus, over ? 1 : 0, 3.2, real)
+    const near = V(J.pos.x + Math.sin(yaw) * 6, 3.3, J.pos.z + Math.cos(yaw) * 6), far = V(b.x * 0.55 + Math.sin(yaw) * 9, 2.9, b.z + Math.cos(yaw) * 9.5)
+    cam.p.lerp(near.lerp(far, focus), 1 - Math.exp(-6 * real))
+    cam.l.lerp(V(lerp(J.pos.x, b.x, 0.5 + focus * 0.5), 1.1 + b.y * 0.3, lerp(J.pos.z, b.z, 0.5 + focus * 0.5)), 1 - Math.exp(-8 * real))
+    cam.fov = damp(cam.fov, clampN(60 - D * 0.55, 44, 60), 3, real)
+  }
+  const offK = onPress((c) => { if (c === 'Space' && slide <= 0 && !over) { slide = 0.95; J.act('slide'); sfx.slide(); const h = J.heading; J.vel.set(Math.sin(h) * 11, 0, Math.cos(h) * 11) } })
+  const offU = onUpdate((dt) => {
+    const ix = (keys.has('KeyD') || keys.has('ArrowRight')) - (keys.has('KeyA') || keys.has('ArrowLeft')), iz = (keys.has('KeyS') || keys.has('ArrowDown')) - (keys.has('KeyW') || keys.has('ArrowUp'))
+    slide -= dt
+    if (slide > 0) J.vel.multiplyScalar(Math.exp(-2.6 * dt))
+    else {
+      if (J.pose === 'slide') J.pose = null
+      const mv = V(ix, 0, iz)
+      if (mv.lengthSq() && !over) { mv.normalize().applyAxisAngle(V(0, 1, 0), yaw).multiplyScalar(keys.has('ShiftLeft') ? 7.9 : 6); J.vel.lerp(mv, 1 - Math.exp(-12 * dt)) } else J.vel.multiplyScalar(Math.exp(-7 * dt))
+    }
+    J.pos.x = clampN(J.pos.x, -12.6, 12.6); J.pos.z = clampN(J.pos.z, -20, 20)
+    // whoever has the ball stays one step ahead
+    const o = ball.owner, k = o && o !== J ? o.pos : ball.pos, dx = J.pos.x - k.x, dz = J.pos.z - k.z, d = Math.hypot(dx, dz)
+    if (d < gap && d > 0.01) { J.pos.x = k.x + dx / d * gap; J.pos.z = k.z + dz / d * gap }
+    A.sora.face(ball.pos)
+    // pointer at the screen edge if the ball ever leaves the picture
+    const v = ball.pos.clone().project(camera), out = v.z > 1 || Math.abs(v.x) > 0.96 || Math.abs(v.y) > 0.94
+    edge.style.display = out ? '' : 'none'
+    if (out) { if (v.z > 1) { v.x *= -1; v.y = -1 } const a = Math.atan2(-v.y, v.x); edge.style.left = 50 + Math.cos(a) * 44 + '%'; edge.style.top = 50 + Math.sin(a) * 40 + '%'; edge.style.transform = `translate(-50%,-50%) rotate(${a}rad)` }
+  })
+  const api = {
+    /** dribble */
+    carry: async (a, x, z, sp = 6.4) => { ball.give(a); await arrive(a, x, z, sp) },
+    /** pass into the runner's path */
+    pass: async (from, to, x, z, T) => { from.act('kick'); sfx.kick(); arrive(to, x, z, dist(to, x, z) / T); await ball.pass(V(x, 0.115, z + 0.3), T); sfx.touch(); ball.give(to) },
+    /** long ball through the air */
+    lob: async (from, to, x, z, T) => { from.act('kick'); sfx.shot(); arrive(to, x, z, dist(to, x, z) / T); await ball.kick(V(x, 0.2, z), T); ball.give(to) },
+    /** off the wall and back to himself */
+    rail: async (a, rx, rz, x, z, T) => {
+      a.act('kick'); sfx.kick(); arrive(a, x, z, dist(a, x, z) / T)
+      await ball.pass(V(rx, 0.115, rz), T * 0.42); sfx.rail(); cam.shake = 0.15; add('spark', '').remove()
+      await ball.pass(V(x, 0.115, z), T * 0.58); sfx.touch(); ball.give(a)
+    },
+    /** a Kamome defender goes to ground and misses */
+    beaten: (a, x, z, sp = 7) => { arrive(a, x, z, sp).then(() => { a.act('slide'); sfx.slide(); wait(1.2).then(() => { if (a.pose === 'slide') a.pose = null }) }) },
+    shoot: async (a, x, y, T = 0.6, dive = 1) => {
+      over = true; a.stop(); a.act('kick'); sfx.shot(); cam.shake = 0.18; G.scale = 0.42
+      const S = A.sora; S.dive = dive; wait(0.16).then(() => { S.act('dive'); S.run(S.pos.x + dive * 1.25, 21.3, 5) })
+      await ball.kick(V(x, y, 22), T, { curl: -Math.sign(x) * 5 })
+      score.i++; popScore(); sfx.roar(0.7); cheer(1.6); cam.shake = 0.35
+      await wait(0.6, true); G.scale = 1; a.act('cheer'); hud.querySelector('.task').textContent = `${CAST[a.id].name} scores`
+      for (const [i, m] of ['shun', 'reiji', 'kuroda'].entries()) if (A[m] !== a) A[m].run(a.pos.x + (i - 1) * 1.1, a.pos.z - 1.1 - (i % 2) * 0.5, 6)
+      await wait(2.1, true)
+    },
+    slow: (v) => { G.scale = v }, wait, bark,
+  }
+  await script(api)
+  offU(); offK(); edge.remove(); J.stop(); G.scale = 1
+}
+
+/** Oda takes over after a good pass: she hits the post, live. */
+export async function odaHitsPost() {
+  const O = A.oda; ball.color('#ffd21f'); A.jun.stop(); clearHud(); base('Oda is through', []); follow(8.5, 3.2)
+  sfx.kick(); A.jun.act('kick')
+  const tx = O.pos.x, tz = O.pos.z - 1.6; O.run(tx, tz, 5); await ball.pass(V(tx, 0.115, tz), 0.6); ball.give(O); sfx.touch()
+  A.kuroda.run(3.5, -17.5, 5); A.gou.run(1.1, -20.6, 4)
+  await O.go(5.2, -15.6, 7.2); O.stop(); O.face(V(0, 0, -22)); O.act('kick'); sfx.shot(); G.scale = 0.4; A.gou.dive = 1; A.gou.act('dive')
+  await ball.kick(V(2.44, 1.1, -21.95), 0.5, { curl: 4 })
+  sfx.post(); cam.shake = 0.4; await impact(); ball.roll(V(-3.4, 3.4, 8)); await wait(0.45, true); O.act('slump'); await wait(0.5, true); G.scale = 1; A.gou.pose = null
+}
+
+/** Live celebration after Jun's goal: the camera comes round to see him. */
+export async function celebrate() {
+  const J = A.jun; clearHud(); base('Kamome score', []); J.show(true); J.place(J.pos.x, J.pos.z, Math.PI); J.act('cheer')
+  mode = (dt, real) => { cam.p.lerp(V(J.pos.x + 1.6, 1.5, J.pos.z - 4.6), 1 - Math.exp(-3 * real)); cam.l.lerp(V(J.pos.x, 1.15, J.pos.z), 1 - Math.exp(-6 * real)); cam.fov = damp(cam.fov, 44, 4, real) }
+  cam.p.set(J.pos.x + 5, 2.6, J.pos.z - 6)
+  for (const [i, m] of ['oda', 'hayate', 'minato'].entries()) { A[m].place(J.pos.x + (i - 1) * 3.4, J.pos.z + 8 + i); A[m].go(J.pos.x + [1.1, -1.1, -0.3][i], J.pos.z + [0.5, 0.6, 1.3][i], 7.5).then(() => A[m].stop().act('cheer')) }
+  cheer(3); sfx.roar(1); await wait(3.1, true)
 }
 
 export async function retry(fn) {

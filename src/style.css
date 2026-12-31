@@ -210,3 +210,13 @@ body:has(.toast) .task { visibility: hidden }
 .rainfall { position: absolute; inset: -30%; pointer-events: none; opacity: .75; background: repeating-linear-gradient(94deg, transparent 0 41px, #fff 41px 43px, transparent 43px 97px), repeating-linear-gradient(94deg, transparent 0 67px, #fff 67px 69px, transparent 69px 131px); mask: repeating-linear-gradient(180deg, transparent 0 70px, #000 90px 150px, transparent 170px 230px); animation: rainfall .45s linear infinite }
 @keyframes rainfall { to { transform: translate(-16px, 230px) } }
 @media (prefers-reduced-motion: reduce) { .rainfall { animation: none } }
+/* names in the fog */
+.voice { position: absolute; translate: -50% -50%; visibility: hidden; padding: 8px 15px 9px; background: #fffdf4; border: 4px solid var(--ink); font: 650 clamp(14px, 1.5vw, 20px)/1.2 var(--body, inherit); max-width: 270px; opacity: .92 }
+.voice b { display: block; font: 800 1.25em/1.1 var(--display) }
+.voice.on { visibility: visible !important; animation: pop .16s var(--slam) both }
+.voice.sel { background: var(--yellow); opacity: 1 }
+/* the beats of a ball nobody can see */
+.beats { position: absolute; left: 50%; bottom: 15%; translate: -50% 0; display: flex; gap: 14px }
+.beats i { width: 26px; height: 26px; border: 5px solid var(--ink); border-radius: 50%; background: #fff }
+.beats i:last-child { width: 40px; height: 40px; margin-top: -7px; border-color: var(--red) }
+.beats .on { background: var(--yellow) }

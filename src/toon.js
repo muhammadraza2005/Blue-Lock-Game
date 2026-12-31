@@ -22,7 +22,7 @@ function ink(w) {
     fragmentShader: `varying float fd; uniform vec3 fogColor; uniform float fogNear; uniform float fogFar;
       void main(){ gl_FragColor = vec4(.062,.13,.25,1.);
         #ifdef USE_FOG
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, pow(fogColor, vec3(.4545)), smoothstep(fogNear, fogFar, fd));
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(fogNear, fogFar, fd));
         #endif
       }`,
   }))

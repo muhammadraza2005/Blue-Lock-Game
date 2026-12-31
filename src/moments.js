@@ -98,23 +98,27 @@ function boot() {
 // ---------- 1. first touch ----------
 /**
  * Ball flies to Jun. Press Space as the ring meets the circle. need: seconds of allowed error.
+ * blind: no ring. The ball taps three times on its way in and the fourth beat is the touch.
  * echoes: [{ dt, x }] false rings that close dt seconds before or after the real one and drift x percent of the screen off the ball.
  */
-export async function touch({ from, curl = 0, echoes = [], time = 1.5, need = 0.2, perfect = 0.075, slow = 1, task, awakened = false, chasers = [] }) {
+export async function touch({ from, curl = 0, echoes = [], time = 1.5, need = 0.2, perfect = 0.075, slow = 1, task, awakened = false, blind = false, chasers = [] }) {
   base(task, [['Space', 'First touch']])
   const J = A.jun; J.show(false); J.stop()
   ball.place(from.x, from.y, from.z); ball.color('#ffffff')
   const foot = V(J.pos.x, 0.25, J.pos.z - 1.0)
   cam.p.set(J.pos.x, 1.62, J.pos.z); cam.l.copy(ball.pos)
-  mode = fpv(() => V(lerp(ball.pos.x, foot.x, 0.25), ball.pos.y * 0.7 + 0.1, ball.pos.z), 14)
+  mode = fpv(() => V(lerp(ball.pos.x, foot.x, 0.25), blind ? 0.7 : ball.pos.y * 0.7 + 0.1, ball.pos.z), 14)
   const leg = boot()
   const ring = add('ringui', `<svg viewBox="-85 -85 170 170"><circle r="40" fill="none" stroke="#10213f" stroke-width="15"/><circle r="40" fill="none" stroke="${awakened ? '#ffd21f' : '#fff'}" stroke-width="8"/><circle class="o" r="80" fill="none" stroke="#10213f" stroke-width="13"/><circle class="o" r="80" fill="none" stroke="#e8352b" stroke-width="7"/></svg>`)
   const outs = ring.querySelectorAll('.o')
+  if (blind) ring.style.opacity = 0
+  const beat = time / 4; let beats = 0, dots = null
+  if (blind) { dots = add('beats', '<i></i><i></i><i></i><i></i>') }
   const fakes = echoes.map((e) => { const n = add('ringui', ring.innerHTML); return { ...e, n, o: n.querySelectorAll('.o'), T: time + e.dt } })
   if (awakened) lines({ color: 'rgba(255,255,255,.95)', n: 70, inner: 0.36, y: 0.55 })
   await wait(0.45, true)
   sfx.kick(); G.scale = slow; echoes.forEach((_, i) => wait(0.2 + i * 0.2, true).then(() => sfx.kick()))
-  ball.kick(foot, time, { curl })
+  if (!blind) ball.kick(foot, time, { curl })
   return new Promise((res) => {
     let t = 0, over = false
     const end = async (grade, err) => {
@@ -129,15 +133,17 @@ export async function touch({ from, curl = 0, echoes = [], time = 1.5, need = 0.
         ring.remove()
         if (grade === 'dead') { stats.dead++; sfx.dead(); cam.shake = 0.2; await impact(); if (awakened) await toast('Dead Touch', 'y', '', 0.55); else await toast('Perfect', 'y', '', 0.45) }
         else { sfx.touch(); await toast('Clean', '', '', 0.35) }
-      } else { sfx.fail(); ball.roll(V(3, 2.4, 6)); ring.remove(); await toast('Lost it', 'r', heard ? 'That ring was an echo. Watch the ball and use the ring that stays on it.' : err < 0 ? 'Too early. Wait for the ring to meet the circle.' : 'Too late. Press as the ring meets the circle.', 1.6) }
+      } else { sfx.fail(); ball.roll(V(3, 2.4, 6)); ring.remove(); await toast('Lost it', 'r', heard ? 'That ring was an echo. Watch the ball and use the ring that stays on it.' : blind ? 'Three taps, evenly spaced. Press Space where the fourth would be.' : err < 0 ? 'Too early. Wait for the ring to meet the circle.' : 'Too late. Press as the ring meets the circle.', 1.6) }
       leg.rest(); lines(null); G.scale = 1
       res({ ok: good, grade })
     }
     const offU = onUpdate((dt) => {
       t += dt
       const k = t / time
+      if (blind && !over) { const q = Math.min(k, 1); ball.pos.set(lerp(from.x, foot.x, q), 0.115 + Math.abs(Math.sin(q * Math.PI * 4)) * 0.8 * (1 - q * 0.6), lerp(from.z, foot.z, q)) }
       outs.forEach((o) => o.setAttribute('r', Math.max(4, 40 + (1 - k) * 78)))
       project(ball.pos, ring)
+      if (blind && beats < 3 && t >= beat * (beats + 1)) { dots.children[beats].className = 'on'; beats++; sfx.step((ball.pos.x - J.pos.x) / 8); echoWord('tap', V(ball.pos.x, 0.8, ball.pos.z), { d: 0.5 }) }
       for (const f of fakes) {
         const q = t / f.T; if (q > 1.12) { f.n.style.display = 'none'; continue }
         f.o.forEach((o) => o.setAttribute('r', Math.max(4, 40 + (1 - q) * 78))); project(ball.pos, f.n); f.n.style.left = clampN(parseFloat(f.n.style.left) + f.x * Math.min(1, k * 2.2), 8, 92) + '%'

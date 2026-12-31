@@ -365,6 +365,34 @@ export async function celebrate() {
   cheer(3); sfx.roar(1); await wait(3.1, true)
 }
 
+// ---------- flashback: the penalty ----------
+let S
+export const setSchool = (s) => { S = s }
+/** First person in goal. Follow the ball with the gloves. */
+export async function penalty() {
+  view.scene = S.scene; view.hidden = false; clearHud(); G.scale = 1
+  hud.hidden = false; hud.innerHTML = '<div class="task">Move the mouse. Put your gloves behind the ball</div>'
+  const K = S.kicker, b = S.ball; K.place(1.5, -14.6, 0); b.place(0, 0.115, -11)
+  cam.p.set(0, 1.55, 1.5); cam.l.set(0, 1.0, -11); cam.fov = 44
+  const pl = new THREE.Plane(V(0, 0, 1), 0), ray = new THREE.Raycaster(), hand = V(0, 1.1, 0), at = V(0, 1.1, 0)
+  mode = (dt, real) => { cam.p.lerp(V(hand.x * 0.42, 1.5, 1.5), 1 - Math.exp(-6 * real)); cam.l.lerp(V(hand.x * 0.3 + b.pos.x * 0.2, 1.0, -9), 1 - Math.exp(-6 * real)); cam.fov = 44 }
+  fp.innerHTML = `<div class="gloves"><svg viewBox="-420 -300 840 660"><g transform="translate(-175 0) rotate(-7)">${GLOVE(-1)}</g><g transform="translate(175 0) rotate(7)">${GLOVE(1)}</g></svg></div>`
+  const g = fp.firstElementChild
+  const offU = onUpdate((_, real) => {
+    ray.setFromCamera(mouse, camera); if (ray.ray.intersectPlane(pl, at)) { at.x = clampN(at.x, -2.4, 2.4); at.y = clampN(at.y, 0.3, 2.1); hand.lerp(at, 1 - Math.exp(-11 * real)) }
+    const v = hand.clone().project(camera); g.style.left = (v.x * 0.5 + 0.5) * 100 + '%'; g.style.top = (-v.y * 0.5 + 0.5) * 100 + '%'
+  })
+  await wait(1.5, true); sfx.heart(); await wait(0.7, true)
+  await K.go(0.35, -11.5, 4.6); K.stop(); K.act('kick'); sfx.shot(); cam.shake = 0.12
+  const to = [V(-1.7, 0.6, 0), V(1.7, 1.5, 0), V(1.75, 0.55, 0), V(-1.6, 1.55, 0)][Math.floor(Math.random() * 4)]
+  G.scale = 0.55; await b.kick(to, 0.78, { curl: Math.sign(to.x) * -3 }); G.scale = 1; offU()
+  const ok = Math.hypot(hand.x - to.x, hand.y - to.y) < 0.82
+  if (ok) { sfx.save(); sfx.crack(); cam.shake = 0.6; b.roll(V(-Math.sign(to.x) * 2, 3, -5)); await impact(); await wait(0.7, true) }
+  else { sfx.net(); sfx.fail(); await toast('Missed', 'r', 'Follow the ball with the mouse as it leaves his foot.', 1.6) }
+  fp.innerHTML = ''; if (ok) { clearHud(); view.scene = scene }
+  return ok
+}
+
 export async function retry(fn) {
   for (;;) { if (await fn()) return; stats.retries++; G.scale = 1 }
 }

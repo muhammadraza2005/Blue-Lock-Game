@@ -16,11 +16,13 @@ export const setActors = (a, b) => {
   A = a; ball = b
   ball.on = { net: (s, x, y) => { hitNet(s, x, y); sfx.net() }, rail: () => { if (ball.speed > 3) sfx.rail() }, bounce: (v) => { if (v > 1.6) sfx.touch() } }
 }
-export const stats = { retries: 0, best: null, dead: 0, shot: 0 }
+export const stats = { retries: 0, best: null, dead: 0, shot: 0, calls: 0 }
 
 // ---------- who is playing, and where ----------
 const KAMOME = ['jun', 'oda', 'minato', 'hayate', 'sora']
 export const rival = { code: 'TET', color: '#c9202b', keeper: 'gou', squad: ['toma', 'kuroda', 'reiji', 'shun', 'gou'], place: 'ferry' }
+/** The ferry crossing after a match away from home: nobody from the other team is on board. */
+export function goAboard() { setPlace('ferry'); rival.squad.forEach((i) => A[i].show(false)) }
 export function setMatch(o) {
   Object.assign(rival, o); setPlace(rival.place)
   for (const [id, a] of Object.entries(A)) { a.show(KAMOME.includes(id) || rival.squad.includes(id)); a.pose = null }
@@ -92,8 +94,11 @@ function boot() {
 }
 
 // ---------- 1. first touch ----------
-/** Ball flies to Jun. Press Space as the ring meets the circle. need: seconds of allowed error. */
-export async function touch({ from, curl = 0, time = 1.5, need = 0.2, perfect = 0.075, slow = 1, task, awakened = false, chasers = [] }) {
+/**
+ * Ball flies to Jun. Press Space as the ring meets the circle. need: seconds of allowed error.
+ * echoes: [{ dt, x }] false rings that close dt seconds before or after the real one and drift x percent of the screen off the ball.
+ */
+export async function touch({ from, curl = 0, echoes = [], time = 1.5, need = 0.2, perfect = 0.075, slow = 1, task, awakened = false, chasers = [] }) {
   base(task, [['Space', 'First touch']])
   const J = A.jun; J.show(false); J.stop()
   ball.place(from.x, from.y, from.z); ball.color('#ffffff')
@@ -103,15 +108,18 @@ export async function touch({ from, curl = 0, time = 1.5, need = 0.2, perfect = 
   const leg = boot()
   const ring = add('ringui', `<svg viewBox="-85 -85 170 170"><circle r="40" fill="none" stroke="#10213f" stroke-width="15"/><circle r="40" fill="none" stroke="${awakened ? '#ffd21f' : '#fff'}" stroke-width="8"/><circle class="o" r="80" fill="none" stroke="#10213f" stroke-width="13"/><circle class="o" r="80" fill="none" stroke="#e8352b" stroke-width="7"/></svg>`)
   const outs = ring.querySelectorAll('.o')
+  const fakes = echoes.map((e) => { const n = add('ringui', ring.innerHTML); return { ...e, n, o: n.querySelectorAll('.o'), T: time + e.dt } })
   if (awakened) lines({ color: 'rgba(255,255,255,.95)', n: 70, inner: 0.36, y: 0.55 })
   await wait(0.45, true)
-  sfx.kick(); G.scale = slow
+  sfx.kick(); G.scale = slow; echoes.forEach((_, i) => wait(0.2 + i * 0.2, true).then(() => sfx.kick()))
   ball.kick(foot, time, { curl })
   return new Promise((res) => {
     let t = 0, over = false
     const end = async (grade, err) => {
       if (over) return; over = true
       offU(); offK()
+      const heard = grade === 'miss' && err < 0 && fakes.some((f) => Math.abs(t - f.T) < 0.2)
+      fakes.forEach((f) => f.n.remove())
       const good = grade !== 'miss'
       if (good) {
         ball.place(foot.x, 0.115, foot.z); leg.up()
@@ -119,7 +127,7 @@ export async function touch({ from, curl = 0, time = 1.5, need = 0.2, perfect = 
         ring.remove()
         if (grade === 'dead') { stats.dead++; sfx.dead(); cam.shake = 0.2; await impact(); if (awakened) await toast('Dead Touch', 'y', '', 0.55); else await toast('Perfect', 'y', '', 0.45) }
         else { sfx.touch(); await toast('Clean', '', '', 0.35) }
-      } else { sfx.fail(); ball.roll(V(3, 2.4, 6)); ring.remove(); await toast('Lost it', 'r', err < 0 ? 'Too early. Wait for the ring to meet the circle.' : 'Too late. Press as the ring meets the circle.', 1.6) }
+      } else { sfx.fail(); ball.roll(V(3, 2.4, 6)); ring.remove(); await toast('Lost it', 'r', heard ? 'That ring was an echo. Watch the ball and use the ring that stays on it.' : err < 0 ? 'Too early. Wait for the ring to meet the circle.' : 'Too late. Press as the ring meets the circle.', 1.6) }
       leg.rest(); lines(null); G.scale = 1
       res({ ok: good, grade })
     }
@@ -128,6 +136,10 @@ export async function touch({ from, curl = 0, time = 1.5, need = 0.2, perfect = 
       const k = t / time
       outs.forEach((o) => o.setAttribute('r', Math.max(4, 40 + (1 - k) * 78)))
       project(ball.pos, ring)
+      for (const f of fakes) {
+        const q = t / f.T; if (q > 1.12) { f.n.style.display = 'none'; continue }
+        f.o.forEach((o) => o.setAttribute('r', Math.max(4, 40 + (1 - q) * 78))); project(ball.pos, f.n); f.n.style.left = clampN(parseFloat(f.n.style.left) + f.x * Math.min(1, k * 2.2), 8, 92) + '%'
+      }
       for (const c of chasers) c.face(J.pos)
       if (t > time + need) end('miss', 1)
     })
@@ -136,8 +148,8 @@ export async function touch({ from, curl = 0, time = 1.5, need = 0.2, perfect = 
 }
 
 // ---------- 2. on the ball ----------
-/** Third-person run. Resolves 'shoot' | 'pass' | 'lost'. */
-export function run({ defenders, task, help, canShoot = true, mate = null, range = -6 }) {
+/** Third-person run. Resolves 'shoot' | 'pass' | 'lost', or 'there' once Jun is past `until`. */
+export function run({ defenders, task, help, canShoot = true, mate = null, range = -6, until = null }) {
   const J = A.jun; J.show(true); fp.innerHTML = ''
   base(task, help)
   ball.give(J)
@@ -201,6 +213,7 @@ export function run({ defenders, task, help, canShoot = true, mate = null, range
         a.pos.x = THREE.MathUtils.clamp(a.pos.x, -12.6, 12.6)
       })
       if (over) return
+      if (until !== null && J.pos.z < until) return finish('there')
       const near = canShoot && J.pos.z < range
       hud.querySelector('[data-k="Hold F"]')?.classList.toggle('on', near)
       const K = A[rival.keeper]; K.pos.x = damp(K.pos.x, J.pos.x * 0.14, 3, dt); K.face(J.pos)
@@ -219,9 +232,9 @@ function flash(n, t) { const o = n.dataset.o || (n.dataset.o = n.textContent); n
 /**
  * First person. scripted 'save': any shot on target counts and the keeper gets to it. Otherwise beat his lean.
  * eye: Keeper's Eye. He stands still until he commits. Wait for the yellow foot, then shoot to the other side.
- * feints: how often he pretends first. talk: [seconds, mood, text] lines he says while you wait.
+ * block: a defender who gets her face in the way of any shot on target. feints: how often he pretends first. talk: [seconds, mood, text] lines he says while you wait.
  */
-export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = false, feints = 0, talk = [] }) {
+export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = false, feints = 0, talk = [], block = null }) {
   const J = A.jun, K = A[rival.keeper]; J.show(false); J.stop()
   J.pos.x = THREE.MathUtils.clamp(J.pos.x, -8, 8); if (J.pos.z > -7) J.pos.z = -7
   base(task, [['Mouse', 'Aim'], ['Hold F', eye ? 'Charge and wait' : 'Charge, release to shoot'], ...(eye ? [['Release', 'Shoot when his foot turns yellow']] : [])])
@@ -277,6 +290,7 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
   const on = Math.abs(to.x) < 2.4 && to.y < 2.2
   const sideOf = Math.sign(to.x - K.pos.x), withLean = eye ? !planted || sideOf === E.side : sideOf === Math.sign(lean)
   const gap = Math.abs(to.x - K.pos.x), reach = (withLean ? 2.7 : 0.95) + (pow < 0.5 ? 0.7 : 0)
+  if (block && on) return blocked(block, to, T0(J, to, pow))
   const saved = on && (scripted === 'save' || gap < reach)
   const speed = lerp(17, 34, pow); stats.shot = Math.round(speed * 3.6)
   const T = J.pos.distanceTo(to) / speed
@@ -295,6 +309,21 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
   if (!on) { G.scale = 1; ball.roll(V(to.x * 0.3, 4, -12)); sfx.fail(); await toast(to.y >= 2.2 ? 'Over the bar' : 'Wide', 'r', pow > 0.88 ? 'Too much power. Release in the yellow.' : 'Keep the aim inside the posts.', 1.6); return { ok: false } }
   score.g++; popScore(); sfx.roar(1); cheer(3); cam.shake = 0.4; await wait(0.7, true); G.scale = 1
   return { ok: true }
+}
+
+const T0 = (J, to, pow) => J.pos.distanceTo(to) / lerp(17, 34, pow)
+/** The keeper is beaten, but somebody is standing on the line. */
+async function blocked(id, to, T) {
+  const B = A[id], K = A[rival.keeper], s = Math.sign(to.x - K.pos.x) || 1
+  G.scale = 0.42; K.dive = -s; K.act('dive'); K.run(K.pos.x - s * 1.4, -21.4, 7)
+  B.show(true); B.place(to.x + s * 1.5, -21, 0); B.run(to.x, -21, 9)
+  mode = fpv(() => ball.pos, 12, 40); ball.color('#ffd21f')
+  await ball.kick(V(to.x, clampN(to.y, 1.25, 1.5), -20.9), T, { curl: clampN(to.x, -1, 1) * 5 })
+  fp.innerHTML = ''; clearHud(); base('Sumi blocks it with her face', [])
+  mode = (_, real) => { cam.p.lerp(V(B.pos.x + s * 1.2, 1.55, -15.6), 1 - Math.exp(-7 * real)); cam.l.lerp(V(B.pos.x, 1, B.pos.z), 1 - Math.exp(-9 * real)); cam.fov = damp(cam.fov, 46, 6, real) }
+  sfx.save(); sfx.crack(); cam.shake = 0.5; B.stop(); B.act('slump'); await impact()
+  ball.roll(V(s * 5, 5, 7)); cheer(2); sfx.roar(0.8); await wait(0.9, true); G.scale = 1; await wait(0.7, true)
+  return { ok: true, blocked: true }
 }
 
 function popScore() { const n = hud.querySelector('.score .n'); if (!n) return; n.textContent = `${score.g} – ${score.i}`; n.classList.remove('pop2'); void n.offsetWidth; n.classList.add('pop2') }
@@ -319,14 +348,15 @@ export async function attack({ task, script, gap = 2.1 }) {
   base(task, [['WASD', 'Move'], ['Shift', 'Sprint'], ['Space', 'Slide']])
   ball.color('#ff5a4a')
   const edge = add('edgeball', '<svg viewBox="0 0 40 40"><path d="M6 6 L34 20 L6 34Z" fill="#ffd21f" stroke="#141c33" stroke-width="4" stroke-linejoin="round"/></svg>')
-  let slide = 0, over = false, focus = 0, yaw = Math.atan2(J.pos.x - ball.pos.x, J.pos.z - ball.pos.z)
+  let lure = null, slide = 0, over = false, focus = 0, yaw = Math.atan2(J.pos.x - ball.pos.x, J.pos.z - ball.pos.z)
   mode = (dt, real) => {
-    const b = ball.pos, dx = b.x - J.pos.x, dz = b.z - J.pos.z, D = Math.hypot(dx, dz)
+    const b = ball.pos, eye = lure || b, dx = eye.x - J.pos.x, dz = eye.z - J.pos.z, D = Math.hypot(dx, dz)
+    if (lure && (lure.t -= real) < 0) lure = null
     if (D > 1.2) { const want = Math.atan2(-dx, -dz); yaw += (((want - yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * (1 - Math.exp(-3.2 * real)) }
     focus = damp(focus, over ? 1 : 0, 3.2, real)
     const near = V(J.pos.x + Math.sin(yaw) * 6, 3.3, J.pos.z + Math.cos(yaw) * 6), far = V(b.x * 0.55 + Math.sin(yaw) * 9, 2.9, b.z + Math.cos(yaw) * 9.5)
     cam.p.lerp(near.lerp(far, focus), 1 - Math.exp(-6 * real))
-    cam.l.lerp(V(lerp(J.pos.x, b.x, 0.5 + focus * 0.5), 1.1 + b.y * 0.3, lerp(J.pos.z, b.z, 0.5 + focus * 0.5)), 1 - Math.exp(-8 * real))
+    cam.l.lerp(V(lerp(J.pos.x, eye.x, 0.5 + focus * 0.5), 1.1 + eye.y * 0.3, lerp(J.pos.z, eye.z, 0.5 + focus * 0.5)), 1 - Math.exp(-8 * real))
     cam.fov = damp(cam.fov, clampN(60 - D * 0.55, 44, 60), 3, real)
   }
   const offK = onPress((c) => { if (c === 'Space' && slide <= 0 && !over) { slide = 0.95; J.act('slide'); sfx.slide(); const h = J.heading; J.vel.set(Math.sin(h) * 11, 0, Math.cos(h) * 11) } })
@@ -350,6 +380,9 @@ export async function attack({ task, script, gap = 2.1 }) {
     if (out) { if (v.z > 1) { v.x *= -1; v.y = -1 } const a = Math.atan2(-v.y, v.x); edge.style.left = 50 + Math.cos(a) * 44 + '%'; edge.style.top = 50 + Math.sin(a) * 40 + '%'; edge.style.transform = `translate(-50%,-50%) rotate(${a}rad)` }
   })
   const api = {
+    /** Jun turns to a sound that is not the ball. */
+    lure: (x, z, t) => { lure = V(x, 0.5, z); lure.t = t; J.face(lure) },
+    word: echoWord,
     /** dribble */
     carry: async (a, x, z, sp = 6.4) => { ball.give(a); await arrive(a, x, z, sp) },
     /** pass into the runner's path */
@@ -368,15 +401,86 @@ export async function attack({ task, script, gap = 2.1 }) {
       over = true; a.stop(); a.act('kick'); sfx.shot(); cam.shake = 0.18; G.scale = 0.42
       const S = A.sora; S.dive = dive; wait(0.16).then(() => { S.act('dive'); S.run(S.pos.x + dive * 1.25, 21.3, 5) })
       await ball.kick(V(x, y, 22), T, { curl: -Math.sign(x) * 5 })
+      await goal(a)
+    },
+    /** nobody stops him, so he runs it in */
+    walkIn: async (a, x) => {
+      over = true; ball.give(a); await a.go(x, 20.7, 5.5); a.stop(); a.act('kick'); sfx.touch(); await ball.pass(V(x, 0.115, 22.7), 0.45); sfx.net()
+      await goal(a)
+    },
+  }
+  const goal = async (a) => {
       score.i++; popScore(); sfx.roar(0.7); cheer(1.6); cam.shake = 0.35
       await wait(0.6, true); G.scale = 1; a.act('cheer'); hud.querySelector('.task').textContent = `${CAST[a.id].name} scores`
       for (const [i, m] of rival.squad.filter((x) => x !== rival.keeper && x !== a.id).slice(0, 3).entries()) if (A[m] !== a) A[m].run(a.pos.x + (i - 1) * 1.1, a.pos.z - 1.1 - (i % 2) * 0.5, 6)
       await wait(2.1, true)
-    },
-    slow: (v) => { G.scale = v }, wait, bark,
   }
+  Object.assign(api, { slow: (v) => { G.scale = v }, wait, bark })
   await script(api)
   offU(); offK(); edge.remove(); J.stop(); G.scale = 1
+}
+
+/** A word hanging in the air where the sound came from. */
+export function echoWord(text, p, { d = 1.3, faint = false } = {}) {
+  const n = add('echoword' + (faint ? ' faint' : ''), text); let t = 0
+  const off = onUpdate((_, r) => { t += r; project(p, n); if (t > d || !n.isConnected) { off(); n.remove() } })
+}
+
+/** Jun's pass finds a teammate, who scores in front of the player. carry: where he runs first. falls: he hits it too hard. */
+export async function mateScores({ who, to, carry, at, T = 0.75, falls = false, text }) {
+  const O = A[who], J = A.jun, K = A[rival.keeper]; J.show(true); J.stop(); ball.owner && ball.place(J.pos.x, 0.115, J.pos.z - 0.6)
+  ball.color('#ffd21f'); clearHud(); base(text, []); follow(8.5, 3.2); J.act('kick'); sfx.kick()
+  O.go(to[0], to[1] - 0.3, Math.hypot(O.pos.x - to[0], O.pos.z - to[1]) / T); await ball.pass(V(to[0], 0.115, to[1]), T)
+  if (carry) { ball.give(O); sfx.touch(); K.run(carry[0] * 0.2, -21, 3); await O.go(...carry, 7.6) }
+  O.stop(); O.face(V(0, 0, -22)); O.act(falls ? 'slide' : 'kick'); sfx.shot(); cam.shake = 0.3; G.scale = 0.42
+  K.dive = -Math.sign(at[0]); K.act('dive'); K.run(K.pos.x - Math.sign(at[0]) * 1.2, -21.4, 6)
+  await ball.kick(V(at[0], at[1], -22), 0.55, { curl: Math.sign(at[0]) * 5 })
+  score.g++; popScore(); sfx.roar(1); cheer(3); cam.shake = 0.4; await wait(0.8, true); G.scale = 1; K.pose = null
+}
+
+// ---------- The Call ----------
+const SLOTS = [[19, 47], [81, 47], [36, 72], [64, 72]]
+/**
+ * Jun has his back to goal and cannot see Oda. Her shout comes first; the wall copies it from other sides.
+ * Point the mouse at her voice and press E. hard: the copies look the same, so only the order and the sound help.
+ */
+export async function theCall({ defenders, task, hard = false, waves = 4, hold = 1.9 }) {
+  const J = A.jun; J.show(false); J.stop(); G.scale = 0.55
+  base(task, [['Mouse', 'Point at her voice'], ['E', 'Pass']]); ball.give(J)
+  cam.p.set(J.pos.x, 1.62, J.pos.z); cam.l.set(J.pos.x, 1.2, J.pos.z + 8)
+  mode = fpv(() => V(J.pos.x - mouse.x * 2.4, 1.15 + mouse.y * 0.5, J.pos.z + 8), 8)
+  defenders.forEach((d, i) => { d.show(true); d.place(J.pos.x + (i - (defenders.length - 1) / 2) * 3.4, J.pos.z + 6.5, Math.PI); d.run(d.pos.x * 0.55 + J.pos.x * 0.45, J.pos.z + 2.3, 0.75) })
+  lines({ color: 'rgba(255,250,235,.8)', n: 50, inner: 0.5 })
+  let words = [], last = -1, wave = -1, t = 0, sel = null
+  const next = () => {
+    words.forEach((w) => w.n.remove()); words = []; t = 0; wave++; if (wave >= waves) return
+    let real; do real = Math.floor(Math.random() * 4); while (real === last); last = real
+    const rest = [0, 1, 2, 3].filter((i) => i !== real).sort(() => Math.random() - 0.5).slice(0, wave ? 3 : 2)
+    words = [real, ...rest].map((s, i) => { const n = add('call' + (i && !hard ? ' copy' : ''), 'Jun!'); n.style.left = SLOTS[s][0] + '%'; n.style.top = SLOTS[s][1] + '%'; n.dataset.real = i ? '' : 1; return { n, s, at: i ? 0.3 + i * (hard ? 0.2 : 0.24) : 0.12, on: false, real: !i } })
+  }
+  next()
+  const r = await new Promise((res) => {
+    const done = (v) => { offU(); offK(); res(v) }
+    const offU = onUpdate((_, real) => {
+      t += real
+      for (const w of words) if (!w.on && t > w.at) { w.on = true; w.n.classList.add('on'); sfx.call(SLOTS[w.s][0] / 50 - 1, !w.real) }
+      const mx = mouse.x * 50 + 50, my = 50 - mouse.y * 50; let best = 1e9; sel = null
+      for (const w of words) if (w.on) { const d = Math.hypot((SLOTS[w.s][0] - mx) * 1.6, SLOTS[w.s][1] - my); if (d < best) { best = d; sel = w } }
+      if (best > 42) sel = null
+      words.forEach((w) => w.n.classList.toggle('sel', w === sel))
+      if (t > hold) { next(); if (wave >= waves) done('late') }
+    })
+    const offK = onPress((c) => { if (c !== 'KeyE') return; if (sel) done(sel.real ? 'ok' : 'copy'); else flash(hud.querySelector('.task'), 'Point the mouse at a voice first.') })
+  })
+  const side = SLOTS[(sel || words[0] || { s: 0 }).s][0] < 50 ? 1 : -1 // facing his own goal, his left is +x
+  words.forEach((w) => w.n.remove()); lines(null); defenders.forEach((d) => d.stop())
+  if (r !== 'ok') {
+    G.scale = 1; sfx.fail(); sfx.save(); ball.roll(V((Math.random() - 0.5) * 6, 3, 6))
+    await toast(r === 'late' ? 'Tackled' : 'Wrong voice', 'r', r === 'late' ? 'Press E while the words are on the screen.' : 'That was the wall. Oda shouts first, and the echoes come after her.', 1.9)
+    return { ok: false }
+  }
+  stats.calls++; sfx.dead(); J.show(true); await impact(); await toast('The Call', 'y', '', 0.5); G.scale = 1
+  return { ok: true, side }
 }
 
 /** A moment nobody controls, watched live. dz: which side of the ball the camera stands on. */
@@ -397,12 +501,13 @@ export async function odaHitsPost() {
 }
 
 /** Live celebration after Jun's goal: the camera comes round to see him. */
-export async function celebrate(hold = 3.1) {
-  const J = A.jun; clearHud(); base('Kamome score', []); J.show(true); J.place(J.pos.x, J.pos.z, Math.PI); J.act('cheer')
+/** shout: [who, mood, text] called out over the celebration. */
+export async function celebrate(hold = 3.1, who = 'jun', shout) {
+  const J = A[who]; clearHud(); base('Kamome score', []); J.show(true); J.place(J.pos.x, J.pos.z, Math.PI); J.act('cheer')
   mode = (dt, real) => { cam.p.lerp(V(J.pos.x + 1.6, 1.5, J.pos.z - 4.6), 1 - Math.exp(-3 * real)); cam.l.lerp(V(J.pos.x, 1.15, J.pos.z), 1 - Math.exp(-6 * real)); cam.fov = damp(cam.fov, 44, 4, real) }
   cam.p.set(J.pos.x + 5, 2.6, J.pos.z - 6)
-  for (const [i, m] of ['oda', 'hayate', 'minato'].entries()) { A[m].place(J.pos.x + (i - 1) * 3.4, J.pos.z + 8 + i); A[m].go(J.pos.x + [1.1, -1.1, -0.3][i], J.pos.z + [0.5, 0.6, 1.3][i], 7.5).then(() => A[m].stop().act('cheer')) }
-  cheer(3); sfx.roar(1); await wait(hold, true)
+  for (const [i, m] of ['oda', 'hayate', 'minato', 'jun'].filter((m) => m !== who).slice(0, 3).entries()) { A[m].show(true); A[m].place(J.pos.x + (i - 1) * 3.4, J.pos.z + 8 + i); A[m].go(J.pos.x + [1.1, -1.1, -0.3][i], J.pos.z + [0.5, 0.6, 1.3][i], 7.5).then(() => A[m].stop().act('cheer')) }
+  cheer(3); sfx.roar(1); if (shout) bark(...shout, hold); await wait(hold, true)
 }
 
 // ---------- flashback: the penalty ----------

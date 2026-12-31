@@ -45,6 +45,14 @@ export const sfx = {
   net() { noise({ d: 0.4, f: 2600, to: 700, v: 0.45 }) },
   save() { tone(140, { d: 0.18, to: 60, v: 0.8 }); noise({ d: 0.1, f: 700, v: 0.6 }) },
   plant() { tone(98, { d: 0.16, to: 52, v: 0.9 }); tone(1568, { d: 0.22, v: 0.12 }) },
+  /** Two claps from the pitch, or the same claps coming back off the wall. */
+  clap(v = 1) { for (const t of [0, 0.17]) { noise({ t, d: 0.07, f: 1500, q: 0.6, v: 0.9 * v }); noise({ t, d: 0.18, f: 900, v: 0.25 * v }) } },
+  /** A voice from one side. Oda's is short and sharp; an echo is lower, longer and softer. */
+  call(pan = 0, echo = false) {
+    if (!ctx) return
+    const P = ctx.createStereoPanner(); P.pan.value = pan; P.connect(out)
+    if (echo) { tone(430, { d: 0.42, type: 'sawtooth', v: 0.07, to: 330, bus: P, a: 0.05 }); tone(860, { d: 0.36, v: 0.05, to: 650, bus: P, a: 0.05 }) } else { tone(660, { d: 0.11, type: 'sawtooth', v: 0.24, to: 880, bus: P }); tone(990, { t: 0.02, d: 0.1, type: 'triangle', v: 0.2, bus: P }) }
+  },
   crack() { noise({ d: 0.05, f: 2600, v: 0.9 }); noise({ t: 0.05, d: 0.04, f: 1500, v: 0.7 }); tone(75, { d: 0.6, to: 30, v: 0.9 }) },
   slide() { noise({ d: 0.45, f: 1400, to: 500, v: 0.32 }) },
   whistle(n = 1) { for (let i = 0; i < n; i++) { const d = i === n - 1 ? 0.7 : 0.22; tone(2350, { t: i * 0.32, d, type: 'square', v: 0.07 }); tone(2480, { t: i * 0.32, d, type: 'square', v: 0.07 }) } },

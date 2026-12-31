@@ -16,6 +16,8 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 7: The Breakwater** is played in thick fog. Pick a voice you can trust, listen for a second pair of feet, and take the ball down by its sound alone.
 
+**Mission 8: The Lantern Festival** is against a friend. Pull two hunters away for Minato's header, then decide what to do with a secret.
+
 The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
 
 ## Run it
@@ -60,6 +62,7 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 - `src/yard.js`, `src/weather.js`: the school yard, rain and fog
 - `src/keeper.js`: goalkeeping in first person
 - `src/breakwater.js`: the breakwater in the fog
+- `src/festival.js`: the harbour square on lantern night
 - `src/fogplay.js`: choosing a voice, and blocking a shot on the line
 - `src/pitch.js`: the painted pitch, kerbs and signs shared by later places
 - `src/moves.js`: what Jun learns from mission 4 on, mostly without the ball

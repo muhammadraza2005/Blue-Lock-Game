@@ -85,13 +85,15 @@ export const CAST = {
     f: { t: 77, c: 84, j: 58, jy: 284, h: 14, cy: 320, r: 0.95 }, e: { x: 42, y: 236, w: 1.06, h: 1.18, slant: 2, flat: 0, ir: 1.05, bt: 5.5, by: -5, lash: 1 }, n: ['button', 262], m: [288, 0.95] },
   subaru: { ...HOS, ...TAN2, name: 'Subaru', num: 1, gloves: true, slim: 1.06, wide: 1.04, kit: '#e58a7a', kitD: '#b25a4c', trim: '#fff6e2', shorts: '#46387a', shortsD: '#2c2252', sock: '#e58a7a', sockD: '#b25a4c', style: 'beanie', hair: '#5b4433', hairD: '#38281c', hl: '#8a6b54', eye: '#5f7f8f', eyeD: '#1f343e', round: 1,
     f: { t: 79, c: 88, j: 68, jy: 300, h: 22, cy: 334, r: 0.9 }, e: { x: 41, y: 238, w: 0.92, h: 1.02, slant: -5, flat: 0.1, ir: 0.96, bt: 7, by: -5 }, n: ['broad', 272], m: [303, 0.85] },
+  mama: { ...KAM, ...TAN, noTie: true, name: '', num: 0, cap: true, plain: true, slim: 0.92, wide: 0.92, kit: '#c4573a', kitD: '#8f3b25', trim: '#fff0c4', shorts: '#7f4a2c', shortsD: '#56301b', style: 'bun', hair: '#5a3a26', hairD: '#3a2417', hl: '#8a6244', eye: '#a8743a', eyeD: '#3f260e',
+    f: { t: 74, c: 78, j: 60, jy: 296, h: 18, cy: 336, r: 0.7 }, e: { x: 38, y: 234, w: 0.98, h: 0.98, slant: -4, flat: 0.1, ir: 1, bt: 5.4, by: -4, lash: 1 }, n: ['soft', 266], m: [299, 0.9] },
   // the mainland coach who gave Jun's place away
   morita: { ...PALE2, team: '', name: 'Coach Morita', cap: true, plain: true, num: 0, slim: 1.02, wide: 1.04, kit: '#a39a8a', kitD: '#756c5d', trim: '#5e5548', shorts: '#5e5548', shortsD: '#403930', boot: '#4a3a2c', bootD: '#2b2119', style: 'parted', hair: '#8d877c', hairD: '#5f5a51', hl: '#c5bfb2', eye: '#6b6152', eyeD: '#2a251d', flag: 'M', bg: '#c9bfa8', moustache: 1,
     f: { t: 74, c: 76, j: 66, jy: 306, h: 26, cy: 352, r: 0.25 }, e: { x: 36, y: 234, w: 0.88, h: 0.66, slant: -2, flat: 0.9, ir: 0.8, bt: 7, by: 5, under: 1 }, n: ['hook', 276], m: [316, 0.95], ear: 80 },
   // Kamome Island: Oda's little brother and her mother
   riku: { ...KAM, ...TAN, name: 'Riku', num: 0, slim: 0.74, wide: 0.78, kit: '#fff3d6', kitD: '#e2cc9a', trim: '#e8352b', style: 'cowlick', hair: '#2f3b63', hairD: '#1c2442', hl: '#5d74ab', eye: '#3fbf8f', eyeD: '#0f5a44',
     f: { t: 80, c: 90, j: 64, jy: 274, h: 14, cy: 306, r: 1 }, e: { x: 44, y: 238, w: 1.16, h: 1.44, slant: -3, flat: 0, ir: 1.14, bt: 6, by: -6 }, n: ['button', 262], m: [286, 0.8] },
-  nurse: { ...KAM, ...TAN, name: '', num: 0, cap: true, plain: true, slim: 0.9, wide: 0.9, kit: '#fff6e2', kitD: '#dfcba0', trim: '#c98f55', shorts: '#c98f55', shortsD: '#94622f', style: 'bun', hair: '#2f3b63', hairD: '#1c2442', hl: '#5d74ab', eye: '#3fbf8f', eyeD: '#0f5a44',
+  nurse: { ...KAM, ...TAN, noTie: true, name: '', num: 0, cap: true, plain: true, slim: 0.9, wide: 0.9, kit: '#fff6e2', kitD: '#dfcba0', trim: '#c98f55', shorts: '#c98f55', shortsD: '#94622f', style: 'bun', hair: '#2f3b63', hairD: '#1c2442', hl: '#5d74ab', eye: '#3fbf8f', eyeD: '#0f5a44',
     f: { t: 76, c: 79, j: 60, jy: 288, h: 16, cy: 326, r: 0.9 }, e: { x: 40, y: 232, w: 1.08, h: 1, slant: -4, flat: 0.3, ir: 1, bt: 6, by: -2, under: 1 }, n: ['button', 260], m: [290, 1] },
 }
 
@@ -540,9 +542,9 @@ export const POSES = {
   chest: { up: -5, hd: [-12, 8, -5], eR: [392, 540], hR: [262, 500], tR: 'open', front: 'R', eL: [44, 550], hL: [20, 690] },
   fist: { up: 2, hd: [4, 10, 3], eR: [376, 566], hR: [290, 474], tR: 'fist', front: 'R' },
   cross: { hd: [0, 4, -3], eL: [48, 560], hL: [226, 548], eR: [352, 560], hR: [170, 572], front: 'LR' },
+  gasp: { up: 2, hd: [2, 6, 3], eL: [66, 566], hL: [174, 366], eR: [334, 566], hR: [230, 366], tL: 'open', tR: 'open', front: 'LR' },
   token: { up: -3, hd: [6, 2, 5], eR: [388, 550], hR: [430, 416], tR: 'open', coin: [448, 300], eL: [16, 545], hL: [116, 640] },
   wave: { up: 3, hd: [4, 0, 5], eR: [410, 380], hR: [470, 230], tR: 'open', eL: [16, 530], hL: [116, 632] },
-  gasp: { up: 2, hd: [2, 6, 3], eL: [66, 566], hL: [174, 366], eR: [334, 566], hR: [230, 366], tL: 'open', tR: 'open', front: 'LR' },
   rage: { up: 6, su: -16, hd: [22, 22, 5], eL: [2, 500], hL: [-24, 640], tL: 'fist', eR: [398, 500], hR: [424, 640], tR: 'fist', kL: [118, 925], fL: [80, 1165], kR: [286, 925], fR: [322, 1165] },
   accuse: { up: 9, su: -12, hd: [30, 20, 7], eR: [426, 440], hR: [566, 396], tR: 'point', eL: [-6, 510], hL: [-46, 650], tL: 'fist', kL: [120, 925], fL: [70, 1165], kR: [300, 920], fR: [340, 1165] },
   back: { up: -7, hd: [-14, 6, -4], eL: [30, 530], hL: [-20, 660], tL: 'open', eR: [370, 530], hR: [410, 650], tR: 'open', kL: [120, 930], fL: [70, 1165] },
@@ -607,7 +609,7 @@ export function figure(id, mood = 'calm', pose = 'stand', { back = false, talk =
   const torso = `M164 366 Q${cx(136)} 380 ${cx(98)} 392 Q${cx(88)} 420 ${cx(106)} 470 Q${cx(126)} 560 ${cx(122)} 640 Q${cx(116)} 700 ${cx(112)} 762 Q150 782 200 780 Q250 782 ${cx(288)} 762 Q${cx(284)} 700 ${cx(278)} 640 Q${cx(274)} 560 ${cx(294)} 470 Q${cx(312)} 420 ${cx(302)} 392 Q${cx(264)} 380 236 366 Q200 396 164 366Z`
   const nw = id === 'gou' || id === 'kuroda' ? 13 : id === 'oda' || id === 'sora' ? -6 : c.team === 'TET' ? 4 : 0
   const neck = `M${170 - nw} 290 Q${172 - nw} 350 ${158 - nw} 374 Q200 420 ${242 + nw} 374 Q${228 + nw} 350 ${230 + nw} 290Z`
-  const collar = cap && back ? '' : cap ? p('M164 362 L200 424 L150 436 L128 384Z', '#fff') + p('M236 362 L200 424 L250 436 L272 384Z', '#fff') + p('M191 418 L209 418 L218 600 L200 622 L182 600Z', INK, 2)
+  const collar = cap && back ? '' : cap ? p('M164 362 L200 424 L150 436 L128 384Z', '#fff') + p('M236 362 L200 424 L250 436 L272 384Z', '#fff') + (c.noTie ? '' : p('M191 418 L209 418 L218 600 L200 622 L182 600Z', INK, 2))
     : back ? p('M160 362 Q200 384 240 362 L250 376 Q200 402 150 376Z', c.trim, 3)
     : p('M160 364 L200 432 L240 364 L254 374 L200 458 L146 374Z', c.trim, 3.2) + p('M163 368 Q200 392 237 368 L200 430Z', c.skin, 2.4) + flat('M168 372 Q200 392 234 372 L214 408 Q196 404 168 372Z', c.shade)
   const num = c.num ? `<text x="${200 + turn * 14}" y="${back ? 590 : 556}" text-anchor="middle" font-family="'Bricolage Grotesque Variable',Arial Black,sans-serif" font-weight="800" font-size="${back ? 164 : 92}" fill="${c.trim}">${c.num}</text>` : ''

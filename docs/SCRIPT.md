@@ -1,6 +1,6 @@
 # Saltline: full script
 
-Ten missions, about 5 minutes each, so the whole story takes about 50 minutes. Missions 1 to 9 are built. This file covers the whole season and has the full dialogue for missions 2 to 10.
+Ten missions, about 5 minutes each, so the whole story takes about 50 minutes. All ten missions are built. This file covers the whole season and has the full dialogue for missions 2 to 10.
 
 ## The story in short
 

@@ -20,7 +20,9 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 9: The Observatory** is played in silence. Read the lines your teammates' footsteps draw, and pass to where they will be.
 
-The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
+**Mission 10: Second Wind** is the last match, on the ferry in a storm. The deck rolls, and everything Jun has learned is used once.
+
+The full story is ten missions, and all ten are playable. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
 
 ## Run it
 
@@ -67,6 +69,7 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 - `src/festival.js`: the harbour square on lantern night
 - `src/observatory.js`: the terrace under the dome
 - `src/tide.js`: High Tide, passing along the lines
+- `src/storm.js`: the rolling deck and the waves
 - `src/fogplay.js`: choosing a voice, and blocking a shot on the line
 - `src/pitch.js`: the painted pitch, kerbs and signs shared by later places
 - `src/moves.js`: what Jun learns from mission 4 on, mostly without the ball

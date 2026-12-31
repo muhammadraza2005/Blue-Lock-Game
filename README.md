@@ -12,6 +12,8 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 5: The Tidal Flat** is a pitch on the sand. The sea comes in while you play, and water slows Jun down. Oda calls for the ball and Jun does not listen.
 
+**Mission 6: The School Yard** is played in heavy rain, against Iwasaki again. Sora gets hurt, and Jun has to put the gloves on. Move the mouse to move your hands.
+
 The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
 
 ## Run it
@@ -53,6 +55,8 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 - `src/dam.js`: the floor of the drained dam
 - `src/shipyard.js`: the slipway between two half-built ships
 - `src/flat.js`: the sand between two islands, and the tide
+- `src/yard.js`, `src/weather.js`: the school yard, rain and fog
+- `src/keeper.js`: goalkeeping in first person
 - `src/pitch.js`: the painted pitch, kerbs and signs shared by later places
 - `src/moves.js`: what Jun learns from mission 4 on, mostly without the ball
 - `src/world.js`, `src/toon.js`: the cel-shaded ferry (Three.js)

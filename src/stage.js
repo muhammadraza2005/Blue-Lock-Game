@@ -1,13 +1,18 @@
-// The 2D cutscene stage: full-body characters, hard cuts, split-panel arguments, action panels.
-import { G, wait, onPress, onUpdate } from './engine.js'
+// 2D cutscenes. Characters are drawn; the football pitch behind them is the real 3D one,
+// photographed from a fresh angle for every cut.
+import * as THREE from 'three'
+import { G, wait, onPress, onUpdate, view, renderer, camera, scene } from './engine.js'
 import { figure, CAST } from './portraits.js'
 import { flagEl } from './flags.js'
 import { ART } from './art.js'
 import { sfx } from './audio.js'
+import { warmCanvas } from './warm.js'
 
 const el = document.getElementById('stage')
-const VOICE = { jun: 1, oda: 1.5, toma: 0.82, gou: 0.55, shiomi: 1.25 }
+const VOICE = { jun: 1, oda: 1.5, toma: 0.82, gou: 0.55, shiomi: 1.2 }
 const FULL = '-180 20 760 1200'
+let actors = {}
+export const setExtras = (a) => { actors = a }
 
 /** Hand-inked radial speed lines, redrawn at 12fps like limited animation. */
 export function speedLines(cv, { x = 0.5, y = 0.5, color = '#fff', n = 90, inner = 0.3, w = 1 } = {}) {
@@ -22,114 +27,120 @@ export function speedLines(cv, { x = 0.5, y = 0.5, color = '#fff', n = 90, inner
   c.fill()
 }
 
-// framing per shot: height of the full figure and its top offset, in vh
-const SHOT = { close: [330, -38], mid: [205, 2], wide: [112, 1] }
-const HOT = ['shout', 'snap', 'fire', 'shock']
+// camera positions on the ferry: [position, look at]
+const SPOT = {
+  goal: [[2, 1.7, -7], [-0.5, 1.9, -22]], centre: [[1, 1.8, 8], [0, 2.1, -22]], own: [[-1, 1.8, 2], [0.5, 1.6, 22]],
+  left: [[5, 1.7, -3], [-13, 1.5, 4]], right: [[-5, 1.7, -2], [13, 1.6, -8]], corner: [[-9, 1.8, -8], [6, 1.8, -23]], stern: [[3, 1.9, 9], [-5, 1.6, 26]],
+}
+function plate(name, hide = []) {
+  if (ART[name]) { const d = document.createElement('div'); d.className = 'plate'; d.innerHTML = ART[name]; return d }
+  const [p, l] = SPOT[name] || SPOT.centre, keep = [camera.position.clone(), camera.quaternion.clone(), camera.fov]
+  const gone = hide.filter((i) => actors[i]?.root.visible); gone.forEach((i) => actors[i].show(false))
+  camera.position.set(...p); camera.lookAt(new THREE.Vector3(...l)); camera.fov = 46; camera.updateProjectionMatrix(); camera.updateMatrixWorld()
+  const near = Object.values(actors).filter((a) => a.root.visible && a.pos.distanceTo(camera.position) < 5); near.forEach((a) => a.show(false))
+  Object.values(actors).forEach((a) => a.update(0))
+  renderer.render(scene, camera)
+  const c = document.createElement('canvas'); c.className = 'plate'; c.width = 960; c.height = Math.round(960 * innerHeight / innerWidth)
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(renderer.domElement, 0, 0, c.width, c.height); warmCanvas(x, c.width, c.height)
+  gone.forEach((i) => actors[i].show(true)); near.forEach((a) => a.show(true))
+  camera.position.copy(keep[0]); camera.quaternion.copy(keep[1]); camera.fov = keep[2]; camera.updateProjectionMatrix()
+  return c
+}
 
-function who(o, x, talk) {
-  const [h, t] = SHOT[o.shot || 'mid']
-  const d = document.createElement('div')
-  d.className = `who ${x < 50 ? 'l' : 'r'} ${o.act ? 'act' : HOT.includes(o.mood) ? 'hot' : 'quiet'} ${talk ? 'talking' : ''}`
-  d.style.cssText = `--h:${h}vh;--t:${t}vh;--x:${x}%`
-  d.innerHTML = `<div>${figure(o.who, o.mood, o.pose || 'stand', { talk, view: FULL })}</div>`
+const SHOT = { close: [300, -26], mid: [190, 6], wide: [120, 6] }
+const HOT = ['shout', 'snap']
+function who(o, x, talk, turn) {
+  const [h, t] = SHOT[o.shot || 'mid'], d = document.createElement('div')
+  d.className = `who ${x < 50 ? 'l' : 'r'} ${HOT.includes(o.mood) ? 'hot' : 'quiet'} ${talk ? 'talking' : ''}`
+  // shorter people really are shorter on screen
+  const drop = { oda: 11, sora: 10, gou: -7, toma: -4 }[o.who] || 0
+  d.style.cssText = `--h:${h}vh;--t:${t + drop * (h / 190)}vh;--x:${x}%`
+  d.innerHTML = `<div>${figure(o.who, o.mood, o.pose || 'stand', { talk, turn: o.turn ?? turn, view: FULL })}</div>`
   return d
 }
 let fxOff
-function cut(bg, dot, lines) {
-  fxOff?.()
-  el.hidden = false
-  const c = document.createElement('div'); c.className = 'cut'; c.style.background = bg
-  if (ART[bg]) c.innerHTML = ART[bg]
-  else c.innerHTML = `<div class="dots" style="--dot:${dot}"></div>`
+function cut(lines) {
+  fxOff?.(); fxOff = null
+  el.hidden = false; view.hidden = true
+  const c = document.createElement('div'); c.className = 'cut'
   if (lines) {
-    const cv = document.createElement('canvas'); cv.className = 'fx'; c.append(cv)
-    let t = 1
+    const cv = document.createElement('canvas'); cv.className = 'fx'; c.append(cv); let t = 1
     fxOff = onUpdate((_, r) => { t += r; if (t > (G.calm ? 0.4 : 0.085)) { t = 0; speedLines(cv, lines) } })
   }
-  el.replaceChildren(c)
   return c
 }
-export function closeStage() { fxOff?.(); fxOff = null; el.hidden = true; el.replaceChildren() }
+export function closeStage() { fxOff?.(); fxOff = null; el.hidden = true; view.hidden = false; el.replaceChildren() }
 
 function advance(cutEl, text, id) {
   const tx = cutEl.querySelector('.tx')
   return new Promise((res) => {
     let n = 0, t = 0, beep = 0
-    const words = tx ? text : ''
-    if (tx) { tx.innerHTML = `<span></span><span style="visibility:hidden"></span>` }
-    const paint = () => { if (tx) { tx.children[0].textContent = words.slice(0, n); tx.children[1].textContent = words.slice(n) } }
+    if (tx) tx.innerHTML = '<span></span><span style="visibility:hidden"></span>'
+    const paint = () => { if (tx) { tx.children[0].textContent = text.slice(0, n); tx.children[1].textContent = text.slice(n) } }
     const done = () => { offU(); offK(); el.removeEventListener('click', go); res() }
-    const go = () => { if (n < words.length) { n = words.length; paint(); stopTalk() } else { sfx.ui(); done() } }
-    const stopTalk = () => cutEl.querySelectorAll('.talking').forEach((e) => e.classList.remove('talking'))
+    const quiet = () => cutEl.querySelectorAll('.talking').forEach((e) => e.classList.remove('talking'))
+    const go = () => { if (n < text.length) { n = text.length; paint(); quiet() } else { sfx.ui(); done() } }
     const offU = onUpdate((_, r) => {
       if (G.skip) return done()
       t += r
-      const want = Math.min(words.length, Math.floor(t * 46))
-      if (want > n) { n = want; paint(); if (n - beep > 3) { beep = n; sfx.talk(VOICE[id] * (0.94 + Math.random() * 0.12)) } if (n >= words.length) stopTalk() }
+      const want = Math.min(text.length, Math.floor(t * 46))
+      if (want > n) { n = want; paint(); if (n - beep > 3) { beep = n; sfx.talk((VOICE[id] || 1) * (0.94 + Math.random() * 0.12)) } if (n >= text.length) quiet() }
     })
     const offK = onPress((k) => { if (['Space', 'Enter', 'KeyE'].includes(k)) go() })
-    el.addEventListener('click', go)
-    paint()
+    el.addEventListener('click', go); paint()
   })
 }
 
 /**
  * One line of dialogue = one drawn cut.
- * { who, mood, pose, shot, text, kind: 'say'|'think'|'shout', vs: {who, mood, pose}, bg, side }
+ * { who, mood, pose, shot, text, kind: 'say'|'think'|'shout', side: 'l'|'r', bg, vs: { who, mood, pose, bg } }
  */
 export async function say(o) {
   if (G.skip) return
   const c = CAST[o.who], kind = o.kind || 'say', right = o.side ? o.side === 'r' : o.who !== 'jun'
-  const hot = kind === 'shout' || o.lines
-  const dark = kind === 'think'
-  const C = cut(o.bg || (dark ? '#dff4fb' : c.bg), dark ? '#b5e2f1' : c.dot, hot ? { x: right ? 0.68 : 0.32, y: 0.4, inner: 0.27, color: '#fff', n: 110, w: 1.4 } : null)
-  sfx.cut(); if (kind === 'shout') sfx.slam()
+  const hot = kind === 'shout', hide = [o.who, o.vs?.who]
+  const C = cut(hot ? { x: right ? 0.7 : 0.3, y: 0.36, inner: 0.3, color: 'rgba(255,255,255,.92)', n: 100, w: 1.3 } : null)
+  sfx.cut(); if (hot) sfx.slam()
   if (o.vs) {
-    // split panel: whoever speaks owns more of the frame
-    const v = CAST[o.vs.who], a = right ? 40 : 66, b = right ? 28 : 54
-    const P = (poly, bg, dot) => { const p = document.createElement('div'); p.className = 'panel'; p.style.cssText = `clip-path:polygon(${poly});background:${bg}`; p.innerHTML = `<div class="dots" style="--dot:${dot}"></div>`; return p }
-    const L = `0 0,${a}% 0,${b}% 100%,0 100%`, R = `${a}% 0,100% 0,100% 100%,${b}% 100%`
-    const me = P(right ? R : L, c.bg, c.dot), it = P(right ? L : R, v.bg, v.dot)
+    // split panel, two camera angles, the two of them facing each other. The speaker gets more of the frame.
+    const a = right ? 42 : 66, b = right ? 30 : 54, L = `0 0,${a}% 0,${b}% 100%,0 100%`, R = `${a}% 0,100% 0,100% 100%,${b}% 100%`
+    const P = (poly, bg) => { const p = document.createElement('div'); p.className = 'panel'; p.style.clipPath = `polygon(${poly})`; p.append(plate(bg, hide)); return p }
+    const me = P(right ? R : L, o.bg || (right ? 'right' : 'left')), it = P(right ? L : R, o.vs.bg || (right ? 'left' : 'right'))
     if (hot) me.append(C.querySelector('.fx'))
-    me.append(who(o, right ? 72 : 27, true)); it.append(who({ ...o.vs, shot: o.vs.shot || o.shot }, right ? 16 : 83, false))
+    me.append(who(o, right ? 73 : 27, true, right ? -0.85 : 0.85)); it.append(who({ shot: o.shot, ...o.vs }, right ? 16 : 85, false, right ? 0.85 : -0.85))
     C.append(it, me)
-    C.insertAdjacentHTML('beforeend', `<svg class="edge" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M${a} -1 L${b} 101" stroke="#10213f" stroke-width="1.3"/></svg>`)
-  } else C.append(who(o, right ? 72 : 27, true))
+    C.insertAdjacentHTML('beforeend', `<svg class="edge" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M${a} -1 L${b} 101" stroke="#fff" stroke-width="1"/></svg>`)
+  } else {
+    C.prepend(plate(o.bg || 'centre', hide))
+    if (kind === 'think') C.insertAdjacentHTML('beforeend', '<div class="veil"></div>')
+    if (!o.empty) C.append(who(o, o.x || (right ? 72 : 28), true, (right ? -1 : 1) * (kind === 'think' ? 0.3 : 0.5)))
+  }
   const ln = document.createElement('div'); ln.className = 'line ' + kind
-  ln.style.cssText = `--lx:${o.vs ? (right ? 45 : 57) : right ? 28 : 70}%;--ly:${o.vs ? 80 : 52}%`
-  const nm = document.createElement('div'); nm.className = 'nm'; nm.append(flagEl(c.flag, 24), c.name.split(' ').slice(0, c.name.startsWith('Capt') ? 2 : 1).join(' '))
+  ln.style.cssText = `--lx:${o.lx || (o.vs ? (right ? 46 : 55) : right ? 29 : 70)}%;--ly:${o.ly || (o.vs ? 82 : 60)}%`
+  const nm = document.createElement('div'); nm.className = 'nm'; nm.append(flagEl(c.flag, 22), c.name.startsWith('Capt') ? c.name : c.name.split(' ')[0])
   const tx = document.createElement('div'); tx.className = 'tx'; tx.setAttribute('aria-label', o.text)
   ln.append(nm, tx); C.append(ln)
-  C.insertAdjacentHTML('beforeend', `<div class="nextkey"><kbd>Space</kbd> Next</div><button class="skip">Skip scene (Q)</button>`)
+  C.insertAdjacentHTML('beforeend', '<div class="nextkey"><kbd>Space</kbd> Next</div><button class="skip">Skip scene (Q)</button>')
   C.querySelector('.skip').onclick = (e) => { e.stopPropagation(); G.skip = true }
+  el.replaceChildren(C)
   await advance(C, o.text, o.who)
 }
 
-/** A wordless action panel that plays itself: a character pose or a piece of art, with a sound word. */
-export async function shot({ who: id, mood = 'fire', pose = 'kick', art, word, dur = 0.85, sound, x = 55, shot: sh = 'mid', side }) {
+/** A picture with no words, held for a moment. */
+export async function insert(bg, dur = 1.3, sound) {
   if (G.skip) return
-  const c = id && CAST[id]
-  const C = cut(art || c.bg, c?.dot, art ? null : { x: x / 100, y: 0.45, inner: 0.2, n: 150, w: 1.8, color: '#fff' })
-  if (id) { const w = who({ who: id, mood, pose, act: true, shot: sh }, x, false); if (side) w.style.setProperty('--t', side); C.append(w) }
-  if (word) C.insertAdjacentHTML('beforeend', `<div class="sfx">${word}</div>`)
-  sfx.cut(); sound && sfx[sound]()
-  await wait(dur, true)
+  const C = cut(null); C.append(plate(bg)); el.replaceChildren(C); sfx.cut(); sound && sfx[sound](); await wait(dur, true)
 }
-export async function scoreCard(gul, irq, sub, mine) {
+export async function caption(text, dur = 1.9) {
   if (G.skip) return
-  fxOff?.(); fxOff = null; el.hidden = false
-  el.innerHTML = `<div class="card ${mine ? 'g' : ''}"><div class="big">${gul}–${irq}</div><div class="sub">${sub}</div></div>`
-  sfx.slam(); sfx.roar(mine ? 1 : 0.6)
-  await wait(1.35, true)
+  const C = cut(null); C.classList.add('cap'); C.innerHTML = `<p>${text}</p>`; el.replaceChildren(C); await wait(dur, true)
 }
 export async function awakenCard() {
   if (G.skip) return
-  fxOff?.(); fxOff = null; el.hidden = false
+  fxOff?.(); fxOff = null; el.hidden = false; view.hidden = true
   el.innerHTML = `<div class="wake">${ART.dead}</div>`
-  sfx.dead()
-  await wait(1.5, true)
+  sfx.dead(); await wait(1.5, true)
   if (G.skip) return
-  el.innerHTML = `<div class="wake"><div class="who hot r" style="--h:300vh;--t:-26vh;--x:80%"><div>${figure('jun', 'fire', 'stand', { view: FULL })}</div></div><div class="t"><h2>Dead<br>Touch</h2><p>Time it perfectly and the ball stops dead. No bounce, no second touch, and no time for the keeper to set.</p></div><div class="nextkey"><kbd>Space</kbd> Use it</div></div>`
-  sfx.slam()
-  await advance(el, '', 'jun')
+  el.innerHTML = `<div class="wake"><div class="who quiet r" style="--h:290vh;--t:-26vh;--x:78%"><div>${figure('jun', 'focus', 'stand', { view: FULL, turn: -0.25 })}</div></div><div class="t"><h2>Dead<br>Touch</h2><p>Press Space at the exact moment. The ball stops with no bounce, and the keeper gets no time to prepare.</p></div><div class="nextkey"><kbd>Space</kbd> Continue</div></div>`
+  sfx.slam(); await advance(el, '', 'jun')
 }

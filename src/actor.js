@@ -47,10 +47,12 @@ export class Actor {
     onUpdate((dt) => this.update(dt))
   }
   async load() {
-    const keeper = ['gou', 'sora', 'wataru'].includes(this.id)
+    const keeper = ['gou', 'sora', 'wataru', 'yuto', 'sumi'].includes(this.id)
     await Promise.all([...FRAMES, ...(keeper ? KEEPER : [])].map(async ([k, mood, pose, back, o]) => { this.tex[k] = await load(figure(this.id, mood, pose, { back: !!back, ...o, attrs: 'width="380" height="600"' })) }))
     this.mat.map = this.tex.idle; this.mat.needsUpdate = true
   }
+  /** Free the drawings of a team that is not playing. */
+  unload() { for (const t of Object.values(this.tex)) t.dispose(); this.tex = {}; this.mat.map = null; this.mat.needsUpdate = true; this.show(false) }
   place(x, z, heading = this.heading) { this.pos.set(x, 0, z); this.vel.set(0, 0, 0); this.heading = heading; this.goal = null; this.coast = false; this.pose = null; this.dive = 0; this.tilt = 0; return this }
   run(x, z, speed = 6) { this.coast = false; this.goal = { x, z, speed }; return this }
   /** Run and resolve on arrival, without slowing down at the end. */
@@ -95,10 +97,16 @@ export class Actor {
 }
 
 export async function buildCast() {
-  const H = { jun: 1.77, oda: 1.6, minato: 1.92, hayate: 1.7, sora: 1.62, toma: 1.88, kuroda: 1.92, reiji: 1.82, shun: 1.76, gou: 2.04, wataru: 1.84, genta: 1.8, masa: 1.9, kei: 1.78, ryo: 1.72 }
+  const H = { jun: 1.77, oda: 1.6, minato: 1.92, hayate: 1.7, sora: 1.62, toma: 1.88, kuroda: 1.92, reiji: 1.82, shun: 1.76, gou: 2.04, wataru: 1.84, genta: 1.8, masa: 1.9, kei: 1.78, ryo: 1.72, sumi: 1.68, nao: 1.74, daichi: 1.9, haru: 1.8, yuto: 1.84 }
   const cast = Object.fromEntries(Object.entries(H).map(([id, h]) => [id, new Actor(id, h)]))
-  await Promise.all(Object.values(cast).map((a) => a.load()))
+  await loadSquad(cast, [...HOME, ...TITLE])
   return cast
+}
+const HOME = ['jun', 'oda', 'minato', 'hayate', 'sora'], TITLE = ['toma', 'kuroda', 'reiji', 'shun', 'gou'] // Tetsuura stand on the title screen
+/** Draw this team and drop any other rival, so only three teams are ever in memory. */
+export async function loadSquad(cast, squad) {
+  for (const [id, a] of Object.entries(cast)) if (a.mat.map && ![...HOME, ...TITLE, ...squad].includes(id)) a.unload()
+  await Promise.all(squad.filter((id) => !cast[id].mat.map).map((id) => cast[id].load()))
 }
 
 // ---------- ball ----------

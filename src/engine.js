@@ -2,10 +2,13 @@
 // so slow motion, pausing and skipping cutscenes all work in one place.
 import * as THREE from 'three'
 
+/** True on a phone or tablet, where a finger is the main pointer. A laptop with a touch screen still counts as a laptop. */
+export const PHONE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+
 export const G = { time: 0, scale: 1, skip: false, paused: false, updaters: new Set(), calm: matchMedia('(prefers-reduced-motion: reduce)').matches }
 
 export const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75))
+renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.5 : 1.75))
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 export const scene = new THREE.Scene()
@@ -65,17 +68,24 @@ export const damp = (a, b, l, dt) => lerp(a, b, 1 - Math.exp(-l * dt))
 // ---------- input ----------
 export const keys = new Set()
 export const mouse = { x: 0, y: 0 } // normalised -1..1
+export const stick = { x: 0, y: 0 } // the thumb stick on a phone, -1..1, y is down
+/** Which way the player wants to run: x is right, z is back. */
+export const axis = () => ({
+  x: (keys.has('KeyD') || keys.has('ArrowRight')) - (keys.has('KeyA') || keys.has('ArrowLeft')) || stick.x,
+  z: (keys.has('KeyS') || keys.has('ArrowDown')) - (keys.has('KeyW') || keys.has('ArrowUp')) || stick.y,
+})
 const presses = new Set()
 export const onPress = (fn) => { presses.add(fn); return () => presses.delete(fn) }
+export const press = (code) => { keys.add(code); for (const p of [...presses]) p(code) }
+export const release = (code) => keys.delete(code)
 addEventListener('keydown', (e) => {
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.code) && e.target === document.body) e.preventDefault()
-  if (e.repeat) return
-  keys.add(e.code)
-  for (const p of [...presses]) p(e.code, e)
+  if (!e.repeat) press(e.code)
 })
-addEventListener('keyup', (e) => keys.delete(e.code))
+addEventListener('keyup', (e) => release(e.code))
 addEventListener('blur', () => keys.clear())
 addEventListener('mousemove', (e) => {
+  if (PHONE) return // touch.js moves the pointer there
   mouse.x = (e.clientX / innerWidth) * 2 - 1
   mouse.y = -((e.clientY / innerHeight) * 2 - 1)
 })

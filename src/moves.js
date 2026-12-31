@@ -1,6 +1,6 @@
 // What Jun learns from mission 4 on. Most of it happens without the ball.
 import * as THREE from 'three'
-import { G, camera, keys, mouse, onPress, onUpdate, wait, damp, scene } from './engine.js'
+import { G, axis, camera, keys, mouse, onPress, onUpdate, wait, damp, scene } from './engine.js'
 import { kit, V, bark, toast, impact, echoWord, follow, stats } from './moments.js'
 import { sfx } from './audio.js'
 import { CAST } from './portraits.js'
@@ -28,7 +28,7 @@ export function roam({ task, help = [], look, tick, press, setup, back = 8.5, hi
     const offK = onPress((c) => { if (c === 'Space' && cool <= 0) { dash = 0.3; cool = 0.7; sfx.touch() } press?.(c, finish) })
     const offU = onUpdate((dt) => {
       t += dt; dash -= dt; cool -= dt
-      const mv = V((keys.has('KeyD') || keys.has('ArrowRight')) - (keys.has('KeyA') || keys.has('ArrowLeft')), 0, (keys.has('KeyS') || keys.has('ArrowDown')) - (keys.has('KeyW') || keys.has('ArrowUp')))
+      const go = axis(), mv = V(go.x, 0, go.z)
       const on = mv.lengthSq() > 0; if (on) dir.lerp(mv.normalize(), 1 - Math.exp(-14 * dt)).normalize()
       const sp = (dash > 0 ? 13 : on ? (keys.has('ShiftLeft') ? 7.9 : 5.9) * kit.hill(dir.x) : 0) * slow(J.pos) * kit.wade(J.pos)
       if (sp) J.vel.lerp(dir.clone().multiplyScalar(sp), 1 - Math.exp(-13 * dt)); else J.vel.multiplyScalar(Math.exp(-9 * dt))

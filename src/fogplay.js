@@ -1,6 +1,6 @@
 // Mission 7: playing by sound. Choosing a voice in the fog, and blocking a shot on the line.
 import * as THREE from 'three'
-import { G, camera, keys, mouse, onPress, onUpdate, wait, damp } from './engine.js'
+import { G, axis, camera, keys, mouse, onPress, onUpdate, wait, damp } from './engine.js'
 import { kit, V, bark, toast, impact, echoWord, stats } from './moments.js'
 import { sfx } from './audio.js'
 
@@ -55,7 +55,7 @@ export async function lineBlock({ who, from, to, task, T = 1.5, slow = 0.7 }) {
   kit.view((_, real) => { cam.p.lerp(V(J.pos.x * 0.3, 1.95, 23.3), 1 - Math.exp(-5 * real)); cam.l.lerp(V(J.pos.x * 0.3 + ball.pos.x * 0.25, 1.05, 14), 1 - Math.exp(-5 * real)); cam.fov = damp(cam.fov, 60, 5, real) })
   let key = false
   const off = onUpdate((_, real) => {
-    const k = (keys.has('KeyD') || keys.has('ArrowRight')) - (keys.has('KeyA') || keys.has('ArrowLeft')); if (k) key = true
+    const k = axis().x; if (k) key = true
     const want = key ? J.pos.x + k * 2.5 : clampN(mouse.x * 3.2, -2.2, 2.2), v = clampN((want - J.pos.x) * 9, -6.5, 6.5)
     J.pos.x = clampN(J.pos.x + v * real, -2.2, 2.2); J.heading = Math.PI
   })

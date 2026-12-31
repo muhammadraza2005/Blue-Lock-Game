@@ -18,6 +18,8 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 8: The Lantern Festival** is against a friend. Pull two hunters away for Minato's header, then decide what to do with a secret.
 
+**Mission 9: The Observatory** is played in silence. Read the lines your teammates' footsteps draw, and pass to where they will be.
+
 The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
 
 ## Run it
@@ -63,6 +65,8 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 - `src/keeper.js`: goalkeeping in first person
 - `src/breakwater.js`: the breakwater in the fog
 - `src/festival.js`: the harbour square on lantern night
+- `src/observatory.js`: the terrace under the dome
+- `src/tide.js`: High Tide, passing along the lines
 - `src/fogplay.js`: choosing a voice, and blocking a shot on the line
 - `src/pitch.js`: the painted pitch, kerbs and signs shared by later places
 - `src/moves.js`: what Jun learns from mission 4 on, mostly without the ball

@@ -7,6 +7,7 @@ import { playMatch5, HOSHIMA } from './match5.js'
 import { playMatch6, IWASAKI_AWAY } from './match6.js'
 import { playMatch7, NAGIHAMA_AWAY } from './match7.js'
 import { playMatch8, TATEJIMA_AWAY } from './match8.js'
+import { playMatch9, HOSHIMA_HOME } from './match9.js'
 
 /** Missions in story order. parts are the names shown in the development picker. next: what comes after, once it is built. */
 export const MISSIONS = [
@@ -26,6 +27,8 @@ export const MISSIONS = [
     parts: ['The biscuit tin', 'Into the fog', 'Live: out of the fog', 'Play: voices', 'Play: only sound', 'Play: on the line', 'After the match', 'The captain knows'] },
   { name: 'The Lantern Festival', place: 'Home to Tatejima, on the biggest night of the year', team: TATEJIMA_AWAY, play: playMatch8, result: 'Kamome 2, Tatejima 1', learned: 'What a goal can cost', end: ['think', 'down'], next: 'Next: Hoshima, at their observatory at night. Nobody is allowed to shout, so Oda cannot call.',
     parts: ['Fish on the wall', 'Play: two away, one in', 'Live: the keeper scores', 'The drums stop', 'Play: low left', 'After the match', 'Late that night'] },
+  { name: 'The Observatory', place: 'Away to Hoshima, at night, where nobody may shout', team: HOSHIMA_HOME, play: playMatch9, result: 'Kamome 2, Hoshima 3', learned: 'High Tide', end: ['think', 'down'], next: 'Next: the last match. Tetsuura again, on the ferry, in a storm. Kamome have to win.',
+    parts: ['The terrace', 'Live: three signs', 'Listening', 'Play: where the lines cross', 'Play: three passes', 'Live: Yui alone', "Play: ten o'clock", 'The dressing room', 'The telescope'] },
 ]
 
 /** In development every mission is open. Add ?story to the address to see what players get. */
@@ -66,6 +69,7 @@ const ROUNDS = [
   [['Kamome', 2, 3, 'Iwasaki'], ['Nagihama', 2, 1, 'Hoshima'], ['Tetsuura', 1, 0, 'Tatejima']],
   [['Kamome', 1, 1, 'Nagihama'], ['Tatejima', 1, 1, 'Iwasaki'], ['Tetsuura', 3, 1, 'Hoshima']],
   [['Kamome', 2, 1, 'Tatejima'], ['Tetsuura', 3, 2, 'Nagihama'], ['Iwasaki', 2, 3, 'Hoshima']],
+  [['Kamome', 2, 3, 'Hoshima'], ['Tetsuura', 2, 2, 'Iwasaki'], ['Tatejima', 1, 0, 'Nagihama']],
 ]
 /** The table after so many rounds: points, then goal difference, then goals scored. */
 export function league(rounds) {

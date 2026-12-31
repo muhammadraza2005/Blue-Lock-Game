@@ -1,7 +1,8 @@
 // 2D cutscenes. Characters are drawn; the football pitch behind them is the real 3D one,
 // photographed from a fresh angle for every cut.
 import * as THREE from 'three'
-import { G, wait, onPress, onUpdate, view, renderer, camera, scene } from './engine.js'
+import { words } from './touch.js'
+import { G, PHONE, wait, onPress, onUpdate, view, renderer, camera, scene } from './engine.js'
 import { figure, CAST } from './portraits.js'
 import { flagEl } from './flags.js'
 import { ART } from './art.js'
@@ -72,6 +73,11 @@ function cut(lines) {
 }
 export function closeStage() { fxOff?.(); fxOff = null; el.hidden = true; view.hidden = false; el.replaceChildren() }
 
+/** A phone is short, so keep the whole speech box on the screen and clear of the buttons. */
+function keepIn(ln) {
+  const w = ln.offsetWidth / 2, h = ln.offsetHeight / 2 + 6, x = Math.max(w + 12, Math.min(innerWidth - w - 12, ln.offsetLeft)), side = x + w > innerWidth - 130
+  ln.style.left = `${x}px`; ln.style.top = `${Math.max(h + (side ? 54 : 10), Math.min(innerHeight - h - (side ? 48 : 10), ln.offsetTop))}px`
+}
 function advance(cutEl, text, id) {
   const tx = cutEl.querySelector('.tx')
   return new Promise((res) => {
@@ -89,6 +95,7 @@ function advance(cutEl, text, id) {
     })
     const offK = onPress((k) => { if (['Space', 'Enter', 'KeyE'].includes(k)) go() })
     el.addEventListener('click', go); paint()
+    const ln = cutEl.querySelector('.line'); if (PHONE && ln) keepIn(ln)
   })
 }
 
@@ -122,7 +129,7 @@ export async function say(o) {
   const nm = document.createElement('div'); nm.className = 'nm'; nm.append(flagEl(c.flag, 22), o.name || /^(Capt|Coach)/.test(c.name) ? o.name || c.name : c.name.split(' ')[0])
   const tx = document.createElement('div'); tx.className = 'tx'; tx.setAttribute('aria-label', o.text)
   ln.append(nm, tx); C.append(ln)
-  C.insertAdjacentHTML('beforeend', '<div class="nextkey"><kbd>Space</kbd> Next</div><button class="skip">Skip scene (Q)</button>')
+  C.insertAdjacentHTML('beforeend', '<div class="nextkey">' + (PHONE ? 'Tap to go on' : '<kbd>Space</kbd> Next') + '</div><button class="skip">Skip scene' + (PHONE ? '' : ' (Q)') + '</button>')
   C.querySelector('.skip').onclick = (e) => { e.stopPropagation(); G.skip = true }
   el.replaceChildren(C)
   await advance(C, o.text, o.who)
@@ -154,6 +161,6 @@ export async function awakenCard({ art = 'dead', title = 'Dead<br>Touch', text =
   el.innerHTML = `<div class="wake">${ART[art]}</div>`
   sfx.dead(); await wait(1.5, true)
   if (G.skip) return
-  el.innerHTML = `<div class="wake"><div class="who quiet r" style="--h:290vh;--t:-26vh;--x:78%"><div>${figure('jun', 'focus', 'stand', { view: FULL, turn: -0.25 })}</div></div><div class="t"><h2>${title}</h2><p>${text}</p></div><div class="nextkey"><kbd>Space</kbd> Continue</div></div>`
+  el.innerHTML = `<div class="wake"><div class="who quiet r" style="--h:290vh;--t:-26vh;--x:78%"><div>${figure('jun', 'focus', 'stand', { view: FULL, turn: -0.25 })}</div></div><div class="t"><h2>${title}</h2><p>${words(text)}</p></div><div class="nextkey">${PHONE ? 'Tap to go on' : '<kbd>Space</kbd> Continue'}</div></div>`
   sfx.slam(); await advance(el, '', 'jun')
 }

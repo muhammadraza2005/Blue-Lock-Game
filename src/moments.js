@@ -1,6 +1,7 @@
 // The playable parts: receiving a pass, running with the ball, passing and shooting.
 import * as THREE from 'three'
-import { G, camera, keys, mouse, onPress, onUpdate, wait, damp, lerp, ease, view, scene } from './engine.js'
+import { pad, words } from './touch.js'
+import { G, PHONE, axis, camera, keys, mouse, onPress, onUpdate, wait, damp, lerp, ease, view, scene } from './engine.js'
 import { bust, CAST } from './portraits.js'
 import { GLOVE } from './art.js'
 import { speedLines } from './stage.js'
@@ -37,7 +38,8 @@ export const score = { g: 0, i: 0, min: 0 }
 function base(task, help) {
   hud.hidden = false
   hud.innerHTML = `<div class="score"><span><i style="background:#ffd21f"></i>KAM</span><span class="n">${score.g} – ${score.i}</span><span>${rival.code}<i style="background:${rival.color}"></i></span><span class="min">${score.min}'</span></div>
-  <div class="task">${task}</div><div class="help">${help.map(([k, t]) => `<div data-k="${k}"><kbd>${k}</kbd>${t}</div>`).join('')}</div>`
+  <div class="task">${words(task)}</div><div class="help">${PHONE ? '' : help.map(([k, t]) => `<div data-k="${k}"><kbd>${k}</kbd>${t}</div>`).join('')}</div>`
+  pad(help)
 }
 const add = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; hud.append(d); return d }
 export const clearHud = () => { hud.hidden = true; hud.innerHTML = ''; fp.innerHTML = ''; lines(null); barks.replaceChildren() }
@@ -55,7 +57,7 @@ export function bark(who, mood, text, d = 2.4) {
   n.innerHTML = `<div class="face">${bust(who, mood, 0.4)}</div><p>${text}</p>`; barks.replaceChildren(n); sfx.talk(who === 'oda' ? 1.5 : 1)
   wait(0.9, true).then(() => n.classList.remove('talking')); wait(d, true).then(() => n.remove())
 }
-export async function toast(t, cls = '', sub = '', d = 0.9) { const n = add('toast ' + cls, t + (sub ? `<small>${sub}</small>` : '')); await wait(d, true); n.remove() }
+export async function toast(t, cls = '', sub = '', d = 0.9) { const n = add('toast ' + cls, t + (sub ? `<small>${words(sub)}</small>` : '')); await wait(d, true); n.remove() }
 
 let lineOpt = null, lineT = 0
 function lines(o) { lineOpt = o; if (!o) { linesCv.width = 1 } }
@@ -190,9 +192,7 @@ export function run({ defenders, task, help, canShoot = true, mate = null, range
     })
     const offU = onUpdate((dt) => {
       t += dt; dash -= dt; cool -= dt
-      const ix = (keys.has('KeyD') || keys.has('ArrowRight')) - (keys.has('KeyA') || keys.has('ArrowLeft'))
-      const iz = (keys.has('KeyS') || keys.has('ArrowDown')) - (keys.has('KeyW') || keys.has('ArrowUp'))
-      const mv = V(ix, 0, iz); const moving = mv.lengthSq() > 0
+      const { x, z } = axis(), mv = V(x, 0, z); const moving = mv.lengthSq() > 0
       if (moving) { mv.normalize().applyAxisAngle(V(0, 1, 0), yaw); dir.lerp(mv, 1 - Math.exp(-14 * dt)).normalize() }
       const spr = keys.has('ShiftLeft') && moving && stam > 0.02
       stam = THREE.MathUtils.clamp(stam + (spr ? -0.4 : 0.2) * dt, 0, 1); st.style.transform = `scaleX(${stam})`
@@ -234,7 +234,7 @@ export function run({ defenders, task, help, canShoot = true, mate = null, range
     })
   })
 }
-function flash(n, t) { const o = n.dataset.o || (n.dataset.o = n.textContent); n.textContent = t; clearTimeout(n._t); n._t = setTimeout(() => { n.textContent = o }, 1300); sfx.fail() }
+function flash(n, t) { const o = n.dataset.o || (n.dataset.o = n.textContent); n.textContent = words(t); clearTimeout(n._t); n._t = setTimeout(() => { n.textContent = o }, 1300); sfx.fail() }
 
 // ---------- 3. the shot ----------
 /**
@@ -391,7 +391,7 @@ export async function attack({ task, script, gap = 2.1 }) {
   }
   const offK = onPress((c) => { if (c === 'Space' && slide <= 0 && !over) { slide = 0.95; J.act('slide'); sfx.slide(); const h = J.heading; J.vel.set(Math.sin(h) * 11, 0, Math.cos(h) * 11) } })
   const offU = onUpdate((dt) => {
-    const ix = (keys.has('KeyD') || keys.has('ArrowRight')) - (keys.has('KeyA') || keys.has('ArrowLeft')), iz = (keys.has('KeyS') || keys.has('ArrowDown')) - (keys.has('KeyW') || keys.has('ArrowUp'))
+    const { x: ix, z: iz } = axis()
     slide -= dt
     if (slide > 0) J.vel.multiplyScalar(Math.exp(-2.6 * dt))
     else {
@@ -556,7 +556,7 @@ export const setSchool = (s) => { S = s }
 /** First person in goal. Follow the ball with the gloves. */
 export async function penalty() {
   view.scene = S.scene; view.hidden = false; clearHud(); G.scale = 1
-  hud.hidden = false; hud.innerHTML = '<div class="task">Move the mouse. Put your gloves behind the ball</div>'
+  hud.hidden = false; hud.innerHTML = '<div class="task">' + words('Move the mouse. Put your gloves behind the ball') + '</div>'; pad([['Mouse', 'Move your gloves']])
   const K = S.kicker, b = S.ball; K.place(1.5, -14.6, 0); b.place(0, 0.115, -11)
   cam.p.set(0, 1.55, 1.5); cam.l.set(0, 1.0, -11); cam.fov = 44
   const pl = new THREE.Plane(V(0, 0, 1), 0), ray = new THREE.Raycaster(), hand = V(0, 1.1, 0), at = V(0, 1.1, 0)

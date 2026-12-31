@@ -1,6 +1,6 @@
 # Saltline: story plan
 
-An original story. The full game stays under 60 minutes. Match 1 grows from about 5 minutes to about 9.
+An original story. The full game stays under 60 minutes. Each mission is about 5 minutes.
 
 ## Background the player must learn in the first two minutes
 
@@ -29,13 +29,7 @@ The player who took that penalty was Toma Kagari. He now plays for Tetsuura, the
 
 ## The rest of the season
 
-| Match | Place | Result | What changes |
-| --- | --- | --- | --- |
-| 2 | Fish market roof, sloped | Win 2-1 | Keeper's Eye: Jun reads which way a keeper leans |
-| 3 | Drained dam, ball echoes off the walls | Draw 2-2 | Oda and Jun start to trust each other |
-| 4 | Shipyard at night | Win 3-2 | Undertow: Jun pulls defenders away for others |
-| 5 | Tidal flat, the pitch shrinks as the sea comes in | Loss 0-1 | Jun goes back to playing alone and it costs them |
-| 6 | Ferry deck again, against Tetsuura | Win 3-2 | High Tide: he sees the whole pitch. Toma finally remembers him |
+The season is now ten missions of about 5 minutes. The full script is in [SCRIPT.md](SCRIPT.md).
 
 ## Rules for all text
 

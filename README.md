@@ -4,6 +4,8 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 1: Ferry Deck** is playable. It opens with the penalty that broke Jun's hand, then follows Kamome Island's first match. You play the moments when Jun has the ball. When Tetsuura attack, you chase them live and see each goal go in. Every player gets the same story and the same 3-1 result; if a moment goes wrong, you retry it.
 
+The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
+
 ## Run it
 
 ```

@@ -30,7 +30,7 @@ export function roam({ task, help = [], look, tick, press, setup, back = 8.5, hi
       t += dt; dash -= dt; cool -= dt
       const mv = V((keys.has('KeyD') || keys.has('ArrowRight')) - (keys.has('KeyA') || keys.has('ArrowLeft')), 0, (keys.has('KeyS') || keys.has('ArrowDown')) - (keys.has('KeyW') || keys.has('ArrowUp')))
       const on = mv.lengthSq() > 0; if (on) dir.lerp(mv.normalize(), 1 - Math.exp(-14 * dt)).normalize()
-      const sp = (dash > 0 ? 13 : on ? (keys.has('ShiftLeft') ? 7.9 : 5.9) * kit.hill(dir.x) : 0) * slow(J.pos)
+      const sp = (dash > 0 ? 13 : on ? (keys.has('ShiftLeft') ? 7.9 : 5.9) * kit.hill(dir.x) : 0) * slow(J.pos) * kit.wade(J.pos)
       if (sp) J.vel.lerp(dir.clone().multiplyScalar(sp), 1 - Math.exp(-13 * dt)); else J.vel.multiplyScalar(Math.exp(-9 * dt))
       J.pos.x = clampN(J.pos.x, -12.6, 12.6); J.pos.z = clampN(J.pos.z, -20, 20)
       tick?.(dt, t, finish)
@@ -86,7 +86,7 @@ export async function undertow({ hunters, holder, mate, label, lane, need = 6.6,
     press: (c, finish) => { if (c === 'KeyE') { if (open >= 1) finish('go'); else kit.flash(kit.hud.querySelector('.task'), 'The path is still too narrow. Run further away.') } },
     tick: (dt, t, finish) => {
       D.forEach((d, i) => { const s = D.length > 1 ? (i ? 1 : -1) * 1.1 : 0, a = J.pos.x > d.pos.x ? -1.5 : 1.5; hunt(d, J.pos.x + a + s * 0.3, J.pos.z + s, 6, dt) })
-      open = clampN((Math.min(...D.map(off)) - 1) / (need - 1), 0, 1); P.wide(open * 5); P.tone(open >= 1 ? '#ffd21f' : '#fff6dc', open >= 1 ? 0.75 : 0.5)
+      open = Math.min(open + dt * 0.55, clampN((Math.min(...D.map(off)) - 1) / (need - 1), 0, 1)); P.wide(open * 5); P.tone(open >= 1 ? '#ffd21f' : '#fff6dc', open >= 1 ? 0.75 : 0.5)
       mk.className = 'mark' + (open >= 1 ? ' open' : ''); mk.innerHTML = open >= 1 ? `<kbd>E</kbd> Send ${label}!` : `${label}: path ${Math.round(open * 100)}%`; kit.project(M.pos, mk, 2.2); mk.style.left = clampN(parseFloat(mk.style.left), 14, 86) + '%'
       kit.hud.querySelector('[data-k="E"]')?.classList.toggle('on', open >= 1)
       if (lead.length && t > lead[0][0]) bark(...lead.shift().slice(1))

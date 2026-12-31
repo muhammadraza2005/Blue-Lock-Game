@@ -10,7 +10,8 @@ renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 export const scene = new THREE.Scene()
 // slope: how far the current pitch is tilted, in radians. Its high side is +x
-export const view = { scene, hidden: false, slope: 0 }
+// wade: how fast people can run at a point, 1 is normal. Only the tidal flat uses it
+export const view = { scene, hidden: false, slope: 0, wade: null }
 export const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 900)
 scene.add(camera)
 

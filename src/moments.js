@@ -17,7 +17,7 @@ export const setActors = (a, b) => {
   ball.on = { net: (s, x, y) => { hitNet(s, x, y); sfx.net() }, rail: () => { if (ball.speed > 3) sfx.rail() }, bounce: (v) => { if (v > 1.6) sfx.touch() } }
 }
 /** The parts of this file that the later moves in moves.js build on. */
-export const kit = { hud, fp, get A() { return A }, get ball() { return ball }, get cam() { return cam }, base: (...a) => base(...a), add: (...a) => add(...a), project: (...a) => project(...a), lines: (o) => lines(o), fpv: (...a) => fpv(...a), popScore: () => popScore(), flash: (...a) => flash(...a), view: (f) => { mode = f }, hill: (x) => hill(x) }
+export const kit = { hud, fp, get A() { return A }, get ball() { return ball }, get cam() { return cam }, base: (...a) => base(...a), add: (...a) => add(...a), project: (...a) => project(...a), lines: (o) => lines(o), fpv: (...a) => fpv(...a), popScore: () => popScore(), flash: (...a) => flash(...a), view: (f) => { mode = f }, hill: (x) => hill(x), wade: (p) => (view.wade ? view.wade(p) : 1) }
 export const stats = { retries: 0, best: null, dead: 0, shot: 0, calls: 0 }
 
 // ---------- who is playing, and where ----------
@@ -190,7 +190,7 @@ export function run({ defenders, task, help, canShoot = true, mate = null, range
       if (moving) { mv.normalize().applyAxisAngle(V(0, 1, 0), yaw); dir.lerp(mv, 1 - Math.exp(-14 * dt)).normalize() }
       const spr = keys.has('ShiftLeft') && moving && stam > 0.02
       stam = THREE.MathUtils.clamp(stam + (spr ? -0.4 : 0.2) * dt, 0, 1); st.style.transform = `scaleX(${stam})`
-      const sp = dash > 0 ? 13 : moving ? (spr ? 7.9 : 5.9) * hill(dir.x) : 0
+      const sp = dash > 0 ? 13 : moving ? (spr ? 7.9 : 5.9) * hill(dir.x) * kit.wade(J.pos) : 0
       if (sp) J.vel.lerp((dash > 0 ? dir : dir.clone()).clone().multiplyScalar(sp), 1 - Math.exp(-13 * dt)); else J.vel.multiplyScalar(Math.exp(-9 * dt))
       J.pos.x = THREE.MathUtils.clamp(J.pos.x, -12.6, 12.6); J.pos.z = THREE.MathUtils.clamp(J.pos.z, -17.5, 21)
       if (sp > 7 && !lineOpt) lines({ color: 'rgba(255,255,255,.8)', n: 46, inner: 0.46 }); if (sp <= 7 && lineOpt) lines(null)
@@ -369,7 +369,7 @@ export async function attack({ task, script, gap = 2.1 }) {
     else {
       if (J.pose === 'slide') J.pose = null
       const mv = V(ix, 0, iz)
-      if (mv.lengthSq() && !over) { mv.normalize().applyAxisAngle(V(0, 1, 0), yaw); mv.multiplyScalar((keys.has('ShiftLeft') ? 7.9 : 6) * hill(mv.x)); J.vel.lerp(mv, 1 - Math.exp(-12 * dt)) } else J.vel.multiplyScalar(Math.exp(-7 * dt))
+      if (mv.lengthSq() && !over) { mv.normalize().applyAxisAngle(V(0, 1, 0), yaw); mv.multiplyScalar((keys.has('ShiftLeft') ? 7.9 : 6) * hill(mv.x) * kit.wade(J.pos)); J.vel.lerp(mv, 1 - Math.exp(-12 * dt)) } else J.vel.multiplyScalar(Math.exp(-7 * dt))
     }
     J.pos.x = clampN(J.pos.x, -12.6, 12.6); J.pos.z = clampN(J.pos.z, -20, 20)
     // whoever has the ball stays one step ahead

@@ -6,6 +6,7 @@ import { drawFlag, FLAGS } from './flags.js'
 import { buildRoof, buildTown } from './roof.js'
 import { buildDam, DAM_SEATS } from './dam.js'
 import { buildShipyard, YARD_SEATS } from './shipyard.js'
+import { buildFlat, FLAT_SEATS, setTide, wade } from './flat.js'
 
 export const PITCH = { hw: 13, hl: 22, goalHW: 2.5, goalH: 2.3 }
 const box = (x, y, z) => new THREE.BoxGeometry(x, y, z)
@@ -36,12 +37,15 @@ function gather(name, fn) {
 // places from mission 4 on are built the first time they are needed
 const LATER = {
   shipyard: { build: () => { buildShipyard(); crowd(YARD_SEATS, ['#ff9b3d', '#5a5552', '#ffe0a8', '#c4573a', '#ffd21f', '#8a5a34']) }, light: 'night' },
+  // closed: the open sea and islands are hidden because the place brings its own
+  flat: { build: () => { buildFlat(); crowd(FLAT_SEATS, ['#6a58a8', '#ffe7a0', '#fff6e2', '#ffd21f', '#e8352b', '#b9a7e0']) }, light: 'gold', closed: true, enter: () => { setTide(-34); view.wade = wade } },
 }
 /** 'ferry', 'roof', 'dam' or one of LATER. On the roof everything that should stay level is tilted against the pitch. */
 export function setPlace(name) {
   const late = LATER[name]; if (late && !group[name]) gather(name, late.build)
   for (const k in LATER) if (group[k]) group[k].visible = k === name
   const roof = name === 'roof', a = roof ? 0.13 : 0
+  view.wade = null; late?.enter?.()
   view.slope = a; view.place = name; sea.ferry.value = name === 'ferry' ? 1 : 0
   group.ferry.visible = name === 'ferry'; group.roof.visible = group.town.visible = roof; group.dam.visible = name === 'dam'
   group.env.visible = name !== 'dam' && !late?.closed

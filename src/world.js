@@ -4,6 +4,7 @@ import { scene, onUpdate, G, camera, view } from './engine.js'
 import { mesh, toon, canvasTex } from './toon.js'
 import { drawFlag, FLAGS } from './flags.js'
 import { buildRoof, buildTown } from './roof.js'
+import { buildDam, DAM_SEATS } from './dam.js'
 
 export const PITCH = { hw: 13, hl: 22, goalHW: 2.5, goalH: 2.3 }
 const box = (x, y, z) => new THREE.BoxGeometry(x, y, z)
@@ -29,14 +30,15 @@ function gather(name, fn) {
   const g = new THREE.Group(); for (const c of [...scene.children]) if (!had.has(c)) g.add(c)
   scene.add(g); group[name] = g
 }
-/** 'ferry' or 'roof'. On the roof everything that should stay level is tilted against the pitch. */
+/** 'ferry', 'roof' or 'dam'. On the roof everything that should stay level is tilted against the pitch. */
 export function setPlace(name) {
   const roof = name === 'roof', a = roof ? 0.13 : 0
-  view.slope = a; view.place = name; sea.ferry.value = roof ? 0 : 1
-  group.ferry.visible = !roof; group.roof.visible = group.town.visible = roof
-  group.env.rotation.z = group.town.rotation.z = -a
+  view.slope = a; view.place = name; sea.ferry.value = name === 'ferry' ? 1 : 0
+  group.ferry.visible = name === 'ferry'; group.roof.visible = group.town.visible = roof; group.dam.visible = name === 'dam'
+  group.env.visible = name !== 'dam'
+  group.sky.rotation.z = group.env.rotation.z = group.town.rotation.z = -a
   camera.up.set(Math.sin(a), Math.cos(a), 0)
-  setLight(roof ? 'gold' : 'day')
+  setLight(name === 'ferry' ? 'day' : 'gold')
 }
 export function buildWorld() {
   scene.background = new THREE.Color('#bfeaf7')
@@ -52,11 +54,12 @@ export function buildWorld() {
 
   const stand = Array.from({ length: 34 }, (_, i) => [-13 + i * 0.79, 4.65, -28.2 - (i % 2) * 0.7])
   const sides = [-1, 1].flatMap((s) => Array.from({ length: 16 }, (_, i) => [s * (13.95 + (i % 3) * 0.1), 0, -9.8 + (i % 8) * 0.55 + (i > 7 ? 15.4 : 0)]))
-  gather('env', () => { sky(); sea(); islands() })
+  gather('sky', sky); gather('env', () => { sea(); islands() })
   goals(); gulls()
   gather('ferry', () => { deck(); ship(); flagsLine(); crowd([...stand, ...sides.map(([x, y, z], i) => [x, y, i % 16 > 7 ? z + 3.4 : z])], ['#ffd21f', '#e8352b', '#ffffff', '#1c5fd1', '#ff9d5c', '#ffd21f', '#7ed3c0']) })
   gather('roof', () => { buildRoof(); crowd(sides, ['#2f9e5b', '#fff6dc', '#ffd21f', '#e8352b', '#8fd19e']) })
   gather('town', () => { buildTown(); crowd(stand, ['#2f9e5b', '#fff6dc', '#2f9e5b', '#ffd21f', '#8fd19e', '#ff9d5c']) })
+  gather('dam', () => { buildDam(); crowd(DAM_SEATS, ['#a5346f', '#ffe9c9', '#ffb52e', '#a5346f', '#e8352b', '#d9809f']) })
   setPlace('ferry')
 }
 

@@ -97,7 +97,7 @@ export class Actor {
 }
 
 export async function buildCast() {
-  const H = { jun: 1.77, oda: 1.6, minato: 1.92, hayate: 1.7, sora: 1.62, toma: 1.88, kuroda: 1.92, reiji: 1.82, shun: 1.76, gou: 2.04, wataru: 1.84, genta: 1.8, masa: 1.9, kei: 1.78, ryo: 1.72, sumi: 1.68, nao: 1.74, daichi: 1.9, haru: 1.8, yuto: 1.84, renji: 1.83, tetsuo: 1.86, goro: 1.94, isamu: 1.76, daiki: 1.88 }
+  const H = { jun: 1.77, oda: 1.6, minato: 1.92, hayate: 1.7, sora: 1.62, toma: 1.88, kuroda: 1.92, reiji: 1.82, shun: 1.76, gou: 2.04, wataru: 1.84, genta: 1.8, masa: 1.9, kei: 1.78, ryo: 1.72, sumi: 1.68, nao: 1.74, daichi: 1.9, haru: 1.8, yuto: 1.84, renji: 1.83, tetsuo: 1.86, goro: 1.94, isamu: 1.76, daiki: 1.88, yui: 1.72, akio: 1.82, kaito: 1.9, ren: 1.76, subaru: 1.86, morita: 1.84 }
   const cast = Object.fromEntries(Object.entries(H).map(([id, h]) => [id, new Actor(id, h)]))
   await loadSquad(cast, [...HOME, ...TITLE])
   return cast

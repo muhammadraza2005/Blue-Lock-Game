@@ -10,6 +10,7 @@ const TET = { team: 'TET', kit: '#c9202b', kitD: '#8d1220', trim: '#ffffff', sho
 const TAT = { team: 'TAT', kit: '#2f9e5b', kitD: '#1d7040', trim: '#fff6dc', shorts: '#fff6dc', shortsD: '#dfcd9f', sock: '#2f9e5b', sockD: '#1d7040', boot: '#ff8a3c', bootD: '#c75f17', flag: 'L', bg: '#5fbf7f' }
 const NAG = { team: 'NAG', kit: '#a5346f', kitD: '#74204c', trim: '#ffe9c9', shorts: '#4a1f3a', shortsD: '#301226', sock: '#ffe9c9', sockD: '#dcbf93', boot: '#ffb52e', bootD: '#c98212', flag: 'E', bg: '#d0709f' }
 const IWA = { team: 'IWA', kit: '#5a5552', kitD: '#3b3735', trim: '#ff9b3d', shorts: '#ff9b3d', shortsD: '#c96a16', sock: '#5a5552', sockD: '#3b3735', boot: '#ffe0a8', bootD: '#cfa766', flag: 'W', bg: '#e0a565' }
+const HOS = { team: 'HOS', kit: '#6a58a8', kitD: '#46387a', trim: '#ffe7a0', shorts: '#ffe7a0', shortsD: '#d9bd6a', sock: '#6a58a8', sockD: '#46387a', boot: '#fff6e2', bootD: '#cfc0a0', flag: 'H', bg: '#a797d6' }
 const TAN = { skin: '#efb988', shade: '#cf8a5c' }, TAN2 = { skin: '#f4c396', shade: '#d8956a' }, PALE = { skin: '#fbe0c8', shade: '#d9a98d' }, PALE2 = { skin: '#f6d3b6', shade: '#cf9c7c' }
 
 // f: skull. t temple, c cheek, j jaw half-width, jy jaw height, h chin half-width, cy chin height, r roundness (0 angular, 1 round)
@@ -73,6 +74,20 @@ export const CAST = {
     f: { t: 71, c: 71, j: 48, jy: 292, h: 11, cy: 344, r: 0.2 }, e: { x: 37, y: 232, w: 1.12, h: 0.78, slant: 8, flat: 0.7, ir: 0.86, bt: 4.5, by: 2 }, n: ['straight', 268], m: [301, 0.95] },
   daiki: { ...IWA, ...TAN, name: 'Daiki', num: 1, gloves: true, slim: 1.12, wide: 1.12, kit: '#8fae4a', kitD: '#637c2c', trim: '#fff3d0', shorts: '#3b3735', shortsD: '#262321', sock: '#8fae4a', sockD: '#637c2c', style: 'towel', hair: '#33241d', hairD: '#1d130e', hl: '#5f483d', eye: '#8a4f2a', eyeD: '#381a08', freckles: 1,
     f: { t: 80, c: 86, j: 74, jy: 296, h: 28, cy: 338, r: 0.65 }, e: { x: 40, y: 236, w: 0.9, h: 1, slant: -3, flat: 0.2, ir: 0.94, bt: 10, by: -1 }, n: ['hook', 270], m: [303, 1.2] },
+  // Hoshima squad
+  yui: { ...HOS, ...PALE, name: 'Yui Shirase', num: 10, slim: 0.88, wide: 0.9, watch: true, style: 'hime', hair: '#3a2c44', hairD: '#221829', hl: '#6e5a7d', eye: '#9a7fd6', eyeD: '#3a2467',
+    f: { t: 74, c: 75, j: 52, jy: 290, h: 12, cy: 334, r: 0.5 }, e: { x: 39, y: 232, w: 1.16, h: 0.98, slant: 5, flat: 0.5, ir: 0.96, bt: 4.6, by: 0, lash: 1 }, n: ['straight', 264], m: [296, 0.82] },
+  akio: { ...HOS, ...TAN2, name: 'Akio', num: 9, slim: 0.98, style: 'waves', hair: '#c79a4e', hairD: '#91692a', hl: '#ecca86', eye: '#4f8a6a', eyeD: '#1a3c2a',
+    f: { t: 73, c: 74, j: 55, jy: 298, h: 16, cy: 350, r: 0.5 }, e: { x: 37, y: 232, w: 1, h: 0.86, slant: -5, flat: 0.6, ir: 0.92, bt: 6, by: 0 }, n: ['hook', 270], m: [306, 1.1] },
+  kaito: { ...HOS, ...TAN, name: 'Kaito', num: 3, slim: 1.14, wide: 1.12, style: 'quiff', hair: '#23201f', hairD: '#110f0f', hl: '#5a534f', eye: '#8f6b3c', eyeD: '#3a280f',
+    f: { t: 77, c: 80, j: 72, jy: 308, h: 30, cy: 352, r: 0.2 }, e: { x: 36, y: 234, w: 0.86, h: 0.76, slant: 2, flat: 0.7, ir: 0.84, bt: 10, by: 5 }, n: ['long', 278], m: [312, 1.05], ear: 82 },
+  ren: { ...HOS, ...PALE2, name: 'Ren', num: 7, slim: 0.86, wide: 0.92, style: 'sidetail', hair: '#a04a3c', hairD: '#6d2a20', hl: '#d47b6a', eye: '#5a6f9e', eyeD: '#202f50', freckles: 1,
+    f: { t: 77, c: 84, j: 58, jy: 284, h: 14, cy: 320, r: 0.95 }, e: { x: 42, y: 236, w: 1.06, h: 1.18, slant: 2, flat: 0, ir: 1.05, bt: 5.5, by: -5, lash: 1 }, n: ['button', 262], m: [288, 0.95] },
+  subaru: { ...HOS, ...TAN2, name: 'Subaru', num: 1, gloves: true, slim: 1.06, wide: 1.04, kit: '#e58a7a', kitD: '#b25a4c', trim: '#fff6e2', shorts: '#46387a', shortsD: '#2c2252', sock: '#e58a7a', sockD: '#b25a4c', style: 'beanie', hair: '#5b4433', hairD: '#38281c', hl: '#8a6b54', eye: '#5f7f8f', eyeD: '#1f343e', round: 1,
+    f: { t: 79, c: 88, j: 68, jy: 300, h: 22, cy: 334, r: 0.9 }, e: { x: 41, y: 238, w: 0.92, h: 1.02, slant: -5, flat: 0.1, ir: 0.96, bt: 7, by: -5 }, n: ['broad', 272], m: [303, 0.85] },
+  // the mainland coach who gave Jun's place away
+  morita: { ...PALE2, team: '', name: 'Coach Morita', cap: true, plain: true, num: 0, slim: 1.02, wide: 1.04, kit: '#a39a8a', kitD: '#756c5d', trim: '#5e5548', shorts: '#5e5548', shortsD: '#403930', boot: '#4a3a2c', bootD: '#2b2119', style: 'parted', hair: '#8d877c', hairD: '#5f5a51', hl: '#c5bfb2', eye: '#6b6152', eyeD: '#2a251d', flag: 'M', bg: '#c9bfa8', moustache: 1,
+    f: { t: 74, c: 76, j: 66, jy: 306, h: 26, cy: 352, r: 0.25 }, e: { x: 36, y: 234, w: 0.88, h: 0.66, slant: -2, flat: 0.9, ir: 0.8, bt: 7, by: 5, under: 1 }, n: ['hook', 276], m: [316, 0.95], ear: 80 },
   // Kamome Island: Oda's little brother and her mother
   riku: { ...KAM, ...TAN, name: 'Riku', num: 0, slim: 0.74, wide: 0.78, kit: '#fff3d6', kitD: '#e2cc9a', trim: '#e8352b', style: 'cowlick', hair: '#2f3b63', hairD: '#1c2442', hl: '#5d74ab', eye: '#3fbf8f', eyeD: '#0f5a44',
     f: { t: 80, c: 90, j: 64, jy: 274, h: 14, cy: 306, r: 1 }, e: { x: 44, y: 238, w: 1.16, h: 1.44, slant: -3, flat: 0, ir: 1.14, bt: 6, by: -6 }, n: ['button', 262], m: [286, 0.8] },
@@ -241,6 +256,37 @@ Object.assign(STYLE, {
 })
 
 Object.assign(STYLE, {
+  // a straight cut fringe, cheek-length side locks and long straight hair behind
+  hime: {
+    back: (c) => p('M106 420 Q90 170 122 104 Q156 58 204 58 Q258 58 284 104 Q312 170 296 420 L262 404 L140 404Z', c.hairD, 3.6),
+    front: (c) => p('M116 190 Q104 116 150 86 Q200 60 252 86 Q296 116 284 190 L268 184 L252 192 L236 184 L218 192 L200 184 L182 192 L164 184 L148 192 L132 184Z', c.hair, 3.6) + p('M110 150 L136 158 L140 300 L112 306 Q100 230 110 150Z', c.hair, 3.4) + p('M290 150 L264 158 L260 300 L288 306 Q300 230 290 150Z', c.hair, 3.4) + strands('M200 76 V170 M176 82 Q166 124 168 174 M226 82 Q236 124 234 174 M150 98 Q140 134 142 176 M252 98 Q262 134 260 176 M124 176 V286 M276 176 V286', c) + p('M258 96 L278 84 L284 104 L266 114Z', '#ffe7a0', 3),
+    shade: 'M112 178 H288 V212 Q200 202 112 212Z',
+  },
+  waves: {
+    back: (c) => p('M112 286 Q88 260 104 226 Q86 190 108 160 Q100 110 144 82 Q200 52 256 82 Q300 110 294 160 Q314 192 296 226 Q312 262 288 286 Q272 304 256 288 L144 288 Q126 304 112 286Z', c.hairD, 3.6),
+    front: (c) => p('M204 92 Q176 70 142 94 Q108 124 118 162 Q104 188 120 214 Q112 238 126 254 Q142 236 134 212 Q150 190 144 168 Q172 150 204 92Z', c.hair, 3.6) + p('M204 92 Q238 66 268 96 Q296 126 284 164 Q298 190 282 216 Q290 240 276 254 Q260 236 268 212 Q252 190 258 170 Q224 150 204 92Z', c.hair, 3.6) + strands('M190 92 Q150 118 134 170 Q124 196 132 230 M218 92 Q254 118 268 170 Q278 196 270 230', c) + flat('M150 112 Q168 88 194 92 Q168 108 156 132Z M254 116 Q240 92 220 94 Q238 108 246 132Z', c.hl, 0.8),
+    shade: 'M112 150 H288 V196 L262 184 Q222 162 204 116 Q176 162 140 184 L112 200Z',
+  },
+  quiff: {
+    back: (c) => p('M116 214 Q106 146 130 106 Q160 76 202 76 Q246 76 272 106 Q296 146 284 214Z', c.hl, 3.6),
+    front: (c) => p('M126 164 Q120 112 146 96 Q132 44 194 30 Q262 16 296 58 Q278 62 276 76 Q294 98 276 164 Q264 128 238 120 Q196 132 160 122 Q138 132 126 164Z', c.hair, 3.6) + strands('M156 110 Q160 62 224 46 M184 118 Q190 74 254 56 M216 120 Q226 86 268 74', c) + flat('M164 92 Q184 54 240 42 Q204 62 188 98Z', c.hl, 0.8),
+    shade: 'M112 142 H288 V158 Q240 130 200 138 Q150 132 112 168Z',
+  },
+  sidetail: {
+    back: (c) => p('M112 230 Q96 156 122 108 Q156 64 204 64 Q254 64 280 108 Q306 156 288 230Z', c.hairD, 3.6) + p('M276 210 Q330 214 336 282 Q340 350 308 392 Q300 340 284 304 Q264 256 276 210Z', c.hair, 3.6) + p('M270 214 L296 202 L304 222 L278 234Z', '#ffe7a0', 3),
+    front: (c) => cap(c) + locks([[114, 154, 140, 128, 112, 224, -8], [132, 134, 176, 116, 132, 204, -14], [160, 120, 214, 106, 162, 192, -20], [196, 108, 250, 112, 220, 178, -22], [240, 112, 284, 150, 286, 214, 12]], c.hair) + shine(c),
+    shade: 'M112 150 H288 V206 L262 190 L226 192 L170 204 L134 216 L112 224Z',
+  },
+  beanie: {
+    back: (c) => p('M112 240 Q102 160 126 116 H276 Q300 160 288 240 L264 232 L136 232Z', c.hairD, 3.6),
+    front: (c) => locks([[116, 172, 142, 162, 114, 232, -6], [138, 164, 168, 160, 144, 208, -4], [234, 160, 262, 164, 258, 208, 4], [260, 162, 286, 172, 288, 230, 6]], c.hair) + `<circle cx="204" cy="40" r="20" fill="#ffe7a0" stroke="${INK}" stroke-width="3.6"/>` + p('M110 156 Q104 60 200 52 Q296 60 292 156Z', '#6a58a8', 3.6) + ln('M144 74 Q132 110 134 148 M172 60 Q164 104 166 146 M230 60 Q238 104 236 146 M260 74 Q270 110 268 148 M200 56 V146', 2.4, 0.5) + p('M104 148 Q200 122 296 148 L294 184 Q200 158 106 184Z', '#ffe7a0', 3.6),
+    shade: 'M108 180 H292 V204 Q200 180 108 204Z',
+  },
+  parted: {
+    back: (c) => p('M116 226 Q104 150 130 108 Q160 74 204 74 Q250 74 274 108 Q298 150 284 226Z', c.hairD, 3.6),
+    front: (c) => p('M122 192 Q112 116 158 88 Q176 80 170 100 Q204 66 252 90 Q290 116 280 192 L272 156 Q244 124 172 116 Q142 128 132 160Z', c.hair, 3.6) + strands('M182 104 Q226 92 264 130 M186 112 Q230 108 270 148 M158 104 Q136 122 130 156', c),
+    shade: 'M112 142 H288 V160 Q240 130 174 128 Q140 140 112 176Z',
+  },
   // welding goggles pushed up into rough hair
   weld: {
     back: (c) => p('M114 224 Q102 150 126 108 Q158 70 204 70 Q252 70 278 108 Q300 150 286 224Z', c.hairD, 3.6) + locks([[118, 190, 134, 226, 104, 252, -4], [266, 226, 284, 190, 298, 250, 4]], c.hairD),
@@ -382,6 +428,7 @@ function head(id, mood, n, talk, t = 0) {
   }[id] || ''
   const beard = c.beard ? ln(`M${F(-16)} 330 l6 9 M${F(-6)} 333 l4 9 M${F(6)} 333 l0 9 M${F(16)} 330 l-3 9`, 3, 0.75) : ''
   const burn = c.burn ? `<path d="M${F(34)} 276 l22 -6 l-4 11 l16 -3 l-18 14 l-14 -4Z" fill="#c9785a" opacity=".85"/>` : ''
+  const stache = c.moustache ? p(`M${F(-30)} ${c.m[0] - 8} Q${F(-16)} ${c.m[0] - 24} ${F(0)} ${c.m[0] - 16} Q${F(16)} ${c.m[0] - 24} ${F(30)} ${c.m[0] - 8} Q${F(0)} ${c.m[0] - 6} ${F(-30)} ${c.m[0] - 8}Z`, c.hair, 2.6) + ln(`M${F(-58)} 256 q-6 6 -6 14 M${F(56)} 256 q6 6 6 14 M${F(-26)} 196 Q${F(0)} 190 ${F(26)} 196`, 2.2, 0.5) : ''
   const freck = c.freckles ? [[-52, 262], [-43, 268], [-34, 262], [-46, 276], [34, 262], [43, 268], [51, 262], [44, 276]].map(([a, b]) => `<circle cx="${F(a)}" cy="${b}" r="2.4" fill="${c.shade}"/>`).join('') : ''
   const glasses = c.glasses ? `<g fill="#dff1ff" fill-opacity=".34" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"><path d="M${F(-66)} 212 H${F(-12)} L${F(-16)} 246 Q${F(-38)} 254 ${F(-60)} 244Z"/><path d="M${F(12)} 212 H${F(64 - t * 8)} L${F(58 - t * 8)} 244 Q${F(36)} 254 ${F(16)} 246Z"/></g>${ln(`M${F(-12)} 220 Q${F(0)} 214 ${F(12)} 220`, 4)}<path d="M${F(-54)} 218 l12 0 l-10 18 M${F(24)} 218 l10 0 l-9 16" fill="#fff" opacity=".7"/>` : ''
   return `<defs><clipPath id="f${n}"><path d="${face}"/></clipPath></defs>
@@ -394,7 +441,7 @@ function head(id, mood, n, talk, t = 0) {
     ${m.furrow ? ln(`M${F(-7)} 200 L${F(-3)} 218 M${F(7)} 199 L${F(3)} 218 M${F(-10)} 236 L${F(-3)} 243 M${F(10)} 236 L${F(3)} 243`, 2.8) : ''}</g>
   ${id === 'gou' ? `<g transform="translate(${t * 8} 0)">${h.front(c)}</g>` : ''}
   <g class="eyes" style="transform-origin:200px ${c.e.y}px">${eye(c, m, -1, `${id}${n}`, t)}${eye(c, m, 1, `${id}${n}`, t)}</g>
-  ${nose(c.n, t, c)}${extra}${beard}${burn}${c.mask ? p(`M${F(-46)} 262 Q${F(0)} 246 ${F(46)} 262 L${F(38)} 300 Q${F(0)} 320 ${F(-38)} 300Z`, '#fffdf4', 3.2) + ln(`M${F(-46)} 266 L${F(-82)} 246 M${F(46)} 266 L${F(82)} 246 M${F(-34)} 280 Q${F(0)} 270 ${F(34)} 280`, 2.4, 0.7) : ''}${freck}${glasses}
+  ${nose(c.n, t, c)}${extra}${beard}${burn}${stache}${c.mask ? p(`M${F(-46)} 262 Q${F(0)} 246 ${F(46)} 262 L${F(38)} 300 Q${F(0)} 320 ${F(-38)} 300Z`, '#fffdf4', 3.2) + ln(`M${F(-46)} 266 L${F(-82)} 246 M${F(46)} 266 L${F(82)} 246 M${F(-34)} 280 Q${F(0)} 270 ${F(34)} 280`, 2.4, 0.7) : ''}${freck}${glasses}
   <g class="${talk ? 'mouth-a' : ''}">${mouth(m.m[0])}</g>${talk ? `<g class="mouth-b">${mouth(m.m[1])}</g>` : ''}
   ${id === 'gou' ? '' : `<g transform="translate(${t * 9} 0)">${h.front(c)}</g>`}
   ${m.strain ? ln(`M${200 - Math.sign(t || 1) * 60} 178 l-8 9 l9 5 l-7 10`, 3.2, 0.85) : ''}
@@ -402,7 +449,7 @@ function head(id, mood, n, talk, t = 0) {
 }
 
 function headBack(id) {
-  const c = CAST[id], b = { ...c, hairD: c.hair }, short = ['buzz', 'crop', 'tuft', 'knot', 'flattop', 'mohawk', 'weld', 'spikes', 'hardhat', 'towel', 'undercut'].includes(c.style) || id === 'gou'
+  const c = CAST[id], b = { ...c, hairD: c.hair }, short = ['buzz', 'crop', 'tuft', 'knot', 'flattop', 'mohawk', 'weld', 'spikes', 'hardhat', 'towel', 'undercut', 'quiff', 'parted'].includes(c.style) || id === 'gou'
   const mass = short ? 'M118 216 Q100 136 134 98 Q160 74 202 74 Q246 74 270 98 Q302 136 284 216 Q270 262 246 268 Q200 280 156 268 Q130 260 118 216Z'
     : 'M118 226 Q92 150 122 104 Q156 58 204 60 Q258 60 284 106 Q308 152 282 226 L272 258 L258 240 L246 278 L230 250 L214 292 L200 256 L184 290 L170 250 L154 276 L142 240 L128 256Z'
   let s = `<path d="M158 240 V350 H242 V240Z" fill="${c.shade}"/>` + (short ? [-1, 1].map((q) => p(`M${200 + q * 80} 218 q${q * 20} -8 ${q * 18} 14 q${-q * 2} 20 ${-q * 18} 22Z`, c.skin, 3.4)).join('') : '')
@@ -410,6 +457,7 @@ function headBack(id) {
   if (id === 'oda') s += p('M112 142 Q200 118 288 142 L288 157 Q200 134 112 157Z', '#1c5fd1', 3.4)
   if (id === 'wataru') s += p('M110 160 Q200 186 290 160 L289 184 Q200 210 111 184Z', '#fffdf4', 3.6)
   if (id === 'reiji') s += p('M112 208 Q200 190 288 208 L288 218 Q200 200 112 218Z', INK, 2)
+  if (id === 'subaru') s += p('M108 184 Q100 60 200 52 Q300 60 292 184Z', '#6a58a8', 3.6) + p('M104 160 Q200 186 296 160 L294 190 Q200 216 106 190Z', '#ffe7a0', 3.6) + `<circle cx="200" cy="42" r="20" fill="#ffe7a0" stroke="${INK}" stroke-width="3.6"/>`
   if (id === 'renji') s += p('M110 150 Q200 176 290 150 L290 168 Q200 194 110 168Z', '#8a5a34', 3.4)
   if (id === 'goro') s += p('M104 176 Q100 78 154 56 Q200 42 250 56 Q300 78 296 176 Q200 196 104 176Z', '#ffd21f', 3.8)
   if (id === 'daiki') s += p('M108 178 Q102 92 150 70 Q200 52 252 70 Q300 92 292 178 Q200 200 108 178Z', '#fffaf0', 3.8) + p('M108 162 Q200 186 292 162 L291 180 Q200 204 109 180Z', '#e8352b', 3.2)
@@ -443,6 +491,12 @@ const mid = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
 function thread(e, h) {
   const a = Math.atan2(h[1] - e[1], h[0] - e[0]) * 57.3
   return `<g transform="translate(${h[0]} ${h[1]}) rotate(${a})"><path d="M-12 -17 Q-7 0 -12 17 M-20 -18 Q-15 0 -20 18" stroke="${INK}" stroke-width="10" fill="none"/><path d="M-12 -17 Q-7 0 -12 17 M-20 -18 Q-15 0 -20 18" stroke="#ff2b3a" stroke-width="5.5" fill="none"/><path d="M-16 16 q-10 18 -2 34 M-14 16 q8 16 2 30" stroke="#ff2b3a" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>`
+}
+
+/** Yui's watch. She plans everything by it. */
+function watch(e, h) {
+  const a = Math.atan2(h[1] - e[1], h[0] - e[0]) * 57.3
+  return `<g transform="translate(${h[0]} ${h[1]}) rotate(${a})"><path d="M-18 -17 Q-13 0 -18 17" stroke="${INK}" stroke-width="15" fill="none"/><path d="M-18 -17 Q-13 0 -18 17" stroke="#8a5a34" stroke-width="9" fill="none"/><circle cx="-15" cy="0" r="12" fill="#ffe7a0" stroke="${INK}" stroke-width="3.6"/><path d="M-15 -6 V0 L-10 3" class="ln" stroke-width="2.6"/></g>`
 }
 
 function hand(type, e, h, c, glove) {
@@ -528,7 +582,7 @@ export function figure(id, mood = 'calm', pose = 'stand', { back = false, talk =
     const folded = h[1] < e[1] + 20
     const skin = cap ? c.kit : c.skin, dark = cap ? c.kitD : c.shade
     const upper = tube([[...S, 29 * m], [...mid(S, e, 0.45), 29 * m], [...mid(S, e, 0.8), 23 * m], [...e, 22 * m]], skin, dark)
-    const fore = tube([[...e, 21 * m], [...mid(e, h, 0.28), 24.5 * m], [...mid(e, h, 0.7), 17 * m], [...h, 13.5 * m]], skin, dark, { cap: false }) + hand(q['t' + k], e, h, c, gl) + (c.thread && k === 'L' ? thread(e, h) : '')
+    const fore = tube([[...e, 21 * m], [...mid(e, h, 0.28), 24.5 * m], [...mid(e, h, 0.7), 17 * m], [...h, 13.5 * m]], skin, dark, { cap: false }) + hand(q['t' + k], e, h, c, gl) + (c.thread && k === 'L' ? thread(e, h) : '') + (c.watch && k === 'R' ? watch(e, h) : '')
     const E = mid(S, e, 0.72), dirx = (e[0] - S[0]) / 60, diry = (e[1] - S[1]) / 60
     const sleeve = cap ? '' : tube([[S[0] - dirx * 6, S[1] - diry * 6, 27 * m], [...S, 35 * m], [...mid(S, e, 0.4), 38 * m], [...E, 41 * m]], c.kit, c.kitD, { cap: false }) + tube([[...mid(S, e, 0.6), 40.5 * m], [...E, 42 * m]], c.trim, c.trim === INK ? '#080d1b' : '#c3d2df', { cap: false, w: 3 })
       + ln(`M${S[0] + dirx * 14 - 12} ${S[1] + diry * 14} q10 9 22 8`, 2.4, 0.45)

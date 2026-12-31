@@ -15,6 +15,8 @@ export const FLAGS = {
   L: (c, s) => { r(c, s, '#2f9e5b', 0, 0, 1, 1); c.fillStyle = '#fff6dc'; c.beginPath(); c.ellipse(s * 0.44, s / 2, s * 0.27, s * 0.17, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(s * 0.62, s / 2); c.lineTo(s * 0.86, s * 0.3); c.lineTo(s * 0.86, s * 0.7); c.fill() },
   E: (c, s) => { r(c, s, '#a5346f', 0, 0, 1, 1); c.strokeStyle = '#ffe9c9'; c.lineWidth = s * 0.09; for (const k of [0.24, 0.48, 0.72]) { c.beginPath(); c.arc(0, s / 2, s * k, -1, 1); c.stroke() } },
   W: (c, s) => { r(c, s, '#5a5552', 0, 0, 1, 1); c.fillStyle = '#ff9b3d'; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, k = i % 2 ? 0.17 : 0.42; c.lineTo(s / 2 + Math.cos(a) * s * k, s / 2 + Math.sin(a) * s * k) } c.fill() },
+  H: (c, s) => { r(c, s, '#6a58a8', 0, 0, 1, 1); c.fillStyle = '#ffe7a0'; c.beginPath(); c.arc(s * 0.46, s / 2, s * 0.3, 0, 7); c.fill(); c.fillStyle = '#6a58a8'; c.beginPath(); c.arc(s * 0.6, s * 0.42, s * 0.25, 0, 7); c.fill() },
+  M: [['#a39a8a', 0, 0, 1, 1], ['#fff6e2', 0.15, 0.15, 0.7, 0.7]],
   F: (c, s) => { r(c, s, W, 0, 0, 1, 1); c.fillStyle = R; c.beginPath(); c.moveTo(s / 2, 0); c.lineTo(s, s / 2); c.lineTo(s / 2, s); c.lineTo(0, s / 2); c.fill() },
 }
 const r = (c, s, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x * s, y * s, w * s, h * s) }

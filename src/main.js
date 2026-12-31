@@ -6,6 +6,7 @@ import { watchTurn, fullScreen, letGo } from './touch.js'
 import { buildWorld } from './world.js'
 import { buildCast, loadSquad, Ball } from './actor.js'
 import { figure } from './portraits.js'
+import { inject, pageview } from '@vercel/analytics'
 import { initAudio, music, sfx, toggleMute, freeze } from './audio.js'
 import { loadVoices } from './voice.js'
 import { orbit, stats, setActors, setSchool, setMatch } from './moments.js'
@@ -55,6 +56,8 @@ async function begin(m, from = 0) {
   const T = MISSIONS[m].team, need = [...T.squad, ...(T.extras || [])]
   top.innerHTML = '<div class="load">Loading the match…</div>'
   await Promise.all([loadVoices(m), need.some((id) => !A[id].mat.map) && loadSquad(A, need)]); top.innerHTML = ''
+  // counts which missions people start. Only the owner of the site can see the numbers
+  if (import.meta.env.PROD) pageview({ route: '/mission/[number]', path: `/mission/${m + 1}` })
   Object.assign(stats, { retries: 0, best: null, dead: 0, shot: 0, calls: 0, pulls: 0, saves: 0, lines: 0 })
   await MISSIONS[m].play(A, ball, from, (part) => reached(m, part))
   finished(m); end(m)
@@ -91,4 +94,5 @@ if (PHONE) {
 }
 watchTurn((upright) => upright && pause(true))
 title()
+if (import.meta.env.PROD) inject({ mode: 'production' })
 if (import.meta.env.DEV) window.__game = { S, camera, A, ball, G, step, keys, mouse, begin, stats, view }

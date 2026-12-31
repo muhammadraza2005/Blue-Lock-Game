@@ -93,3 +93,5 @@ To try it on your own phone, run `npm run dev -- --host` and open the network ad
 - `src/audio.js`: all effects and music, synthesised in the browser
 
 The characters, story, art and sound are original to this project. The spoken lines were made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), a free voice model (Apache 2.0).
+
+The deployed site uses Vercel Web Analytics to count visits and which missions are started. The numbers are only shown in the Vercel account that owns the site.

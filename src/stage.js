@@ -9,7 +9,7 @@ import { sfx } from './audio.js'
 import { warmCanvas } from './warm.js'
 
 const el = document.getElementById('stage')
-const VOICE = { jun: 1, oda: 1.5, toma: 0.82, gou: 0.55, shiomi: 1.2, wataru: 0.9, hayate: 0.8, sora: 1.35, minato: 0.75, sumi: 1.3 }
+const VOICE = { jun: 1, oda: 1.5, toma: 0.82, gou: 0.55, shiomi: 1.2, wataru: 0.9, hayate: 0.8, sora: 1.35, minato: 0.75, sumi: 1.3, riku: 1.85, renji: 0.7, nurse: 1.35, yui: 1.25, morita: 0.65 }
 const FULL = '-180 20 760 1200'
 let actors = {}
 export const setExtras = (a) => { actors = a }
@@ -53,7 +53,7 @@ function who(o, x, talk, turn) {
   const [h, t] = SHOT[o.shot || 'mid'], d = document.createElement('div')
   d.className = `who ${x < 50 ? 'l' : 'r'} ${HOT.includes(o.mood) ? 'hot' : 'quiet'} ${talk ? 'talking' : ''}`
   // shorter people really are shorter on screen
-  const drop = { oda: 11, sora: 10, gou: -7, toma: -4, wataru: -3, minato: -6, sumi: 6 }[o.who] || 0
+  const drop = { oda: 11, sora: 10, gou: -7, toma: -4, wataru: -3, minato: -6, sumi: 6, riku: 34, renji: -3, nurse: 6, yui: 4, morita: -4 }[o.who] || 0
   d.style.cssText = `--h:${h}vh;--t:${t + drop * (h / 190)}vh;--x:${x}%`
   d.innerHTML = `<div>${figure(o.who, o.mood, o.pose || 'stand', { talk, turn: o.turn ?? turn, view: FULL })}</div>`
   return d

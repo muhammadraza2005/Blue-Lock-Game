@@ -8,6 +8,8 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 3: The Drained Dam** is playable too. Every sound comes back off the walls, so some of the rings are echoes. Jun learns The Call: Oda shouts first, and he passes to her voice without looking.
 
+**Mission 4: The Shipyard at Night** is playable too. A defender follows Jun everywhere, so Jun learns Undertow: run without the ball, pull the defender away and send a teammate through the gap.
+
 The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
 
 ## Run it
@@ -43,10 +45,13 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 - `src/stage.js`, `src/art.js`, `src/warm.js`: cutscene cuts, painted places and the yellow cutscene palette
 - `src/school.js`: the flashback pitch in the rain
 - `src/moments.js`: first touch, running, passing, shooting, chasing and the penalty save
-- `src/match1.js`, `src/match2.js`, `src/match3.js`: the script of each match, with shared helpers in `src/scene.js`
+- `src/match1.js`, `src/match2.js`, `src/match3.js` and so on: the script of each match, with shared helpers in `src/scene.js`
 - `src/missions.js`: the mission list, saved progress and the league table
 - `src/roof.js`: the fish market roof and the town around it
 - `src/dam.js`: the floor of the drained dam
+- `src/shipyard.js`: the slipway between two half-built ships
+- `src/pitch.js`: the painted pitch, kerbs and signs shared by later places
+- `src/moves.js`: what Jun learns from mission 4 on, mostly without the ball
 - `src/world.js`, `src/toon.js`: the cel-shaded ferry (Three.js)
 - `src/audio.js`: all sound and music, synthesised in the browser
 

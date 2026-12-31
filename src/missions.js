@@ -2,6 +2,7 @@
 import { playMatch, TETSUURA } from './match1.js'
 import { playMatch2, TATEJIMA } from './match2.js'
 import { playMatch3, NAGIHAMA } from './match3.js'
+import { playMatch4, IWASAKI } from './match4.js'
 
 /** Missions in story order. parts are the names shown in the development picker. next: what comes after, once it is built. */
 export const MISSIONS = [
@@ -11,6 +12,8 @@ export const MISSIONS = [
     parts: ['The ferry', 'Meeting Wataru', 'Live: Tatejima score', 'Play: first shot', "Play: Keeper's Eye", 'Live: Sora on the edge', 'Play: the winner', 'After the match'] },
   { name: 'The Drained Dam', place: 'Away to Nagihama, where every sound comes back', team: NAGIHAMA, play: playMatch3, result: 'Kamome 2, Nagihama 2', learned: 'The Call, with Oda', next: 'Next: Iwasaki, in a shipyard at night. One of them follows Jun everywhere and never looks at the ball.',
     parts: ['The clinic', 'Meeting Sumi', 'Play: false rings', 'Live: Sumi claps', 'Live: nobody goes', 'The argument', 'Play: The Call', 'Play: the last minute', 'After the match', 'The ferry home'] },
+  { name: 'The Shipyard at Night', place: 'Away to Iwasaki, between two half-built ships', team: IWASAKI, play: playMatch4, result: 'Kamome 2, Iwasaki 2', learned: 'Undertow', next: 'Next: Hoshima, on the sand between two islands. The sea comes in while you play.',
+    parts: ["Riku's list", 'Meeting Renji', 'Play: nowhere to go', 'Live: Iwasaki score', 'Live: the lamp', 'Half time', 'Play: Undertow', 'Play: two at once', 'The old ship'] },
 ]
 
 /** In development every mission is open. Add ?story to the address to see what players get. */
@@ -46,6 +49,7 @@ const ROUNDS = [
   [['Kamome', 1, 3, 'Tetsuura'], ['Tatejima', 2, 1, 'Hoshima'], ['Nagihama', 2, 4, 'Iwasaki']],
   [['Kamome', 2, 1, 'Tatejima'], ['Tetsuura', 2, 1, 'Nagihama'], ['Iwasaki', 0, 1, 'Hoshima']],
   [['Kamome', 2, 2, 'Nagihama'], ['Tatejima', 2, 1, 'Iwasaki'], ['Tetsuura', 1, 0, 'Hoshima']],
+  [['Kamome', 2, 2, 'Iwasaki'], ['Nagihama', 3, 2, 'Hoshima'], ['Tetsuura', 2, 0, 'Tatejima']],
 ]
 /** The table after so many rounds: points, then goal difference, then goals scored. */
 export function league(rounds) {

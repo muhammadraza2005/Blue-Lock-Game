@@ -22,12 +22,12 @@ export const stats = { retries: 0, best: null, dead: 0, shot: 0, calls: 0 }
 
 // ---------- who is playing, and where ----------
 const KAMOME = ['jun', 'oda', 'minato', 'hayate', 'sora']
-export const rival = { code: 'TET', color: '#c9202b', keeper: 'gou', squad: ['toma', 'kuroda', 'reiji', 'shun', 'gou'], place: 'ferry' }
+export const rival = { code: 'TET', color: '#c9202b', keeper: 'gou', squad: ['toma', 'kuroda', 'reiji', 'shun', 'gou'], place: 'ferry', extras: [] }
 /** The ferry crossing after a match away from home: nobody from the other team is on board. */
-export function goAboard() { setPlace('ferry'); rival.squad.forEach((i) => A[i].show(false)) }
+export function goAboard() { setPlace('ferry'); [...rival.squad, ...rival.extras].forEach((i) => A[i].show(false)) }
 export function setMatch(o) {
-  Object.assign(rival, o); setPlace(rival.place)
-  for (const [id, a] of Object.entries(A)) { a.show(KAMOME.includes(id) || rival.squad.includes(id)); a.pose = null }
+  Object.assign(rival, { extras: [] }, o); setPlace(rival.place)
+  for (const [id, a] of Object.entries(A)) { a.show(KAMOME.includes(id) || rival.squad.includes(id) || rival.extras.includes(id)); a.pose = null }
 }
 /** On a tilted pitch, running uphill (+x) is slower and downhill is faster. */
 const hill = (x) => 1 - x * view.slope * 1.5
@@ -233,13 +233,14 @@ function flash(n, t) { const o = n.dataset.o || (n.dataset.o = n.textContent); n
 // ---------- 3. the shot ----------
 /**
  * First person. scripted 'save': any shot on target counts and the keeper gets to it. Otherwise beat his lean.
+ * scripted 'tip': he pushes it over the bar. 'bar': it hits the bar. calls: Oda shouts for the ball, but Jun is not listening and E does nothing.
  * eye: Keeper's Eye. He stands still until he commits. Wait for the yellow foot, then shoot to the other side.
  * block: a defender who gets her face in the way of any shot on target. feints: how often he pretends first. talk: [seconds, mood, text] lines he says while you wait.
  */
-export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = false, feints = 0, talk = [], block = null }) {
+export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = false, feints = 0, talk = [], block = null, calls = false }) {
   const J = A.jun, K = A[rival.keeper]; J.show(false); J.stop()
   J.pos.x = THREE.MathUtils.clamp(J.pos.x, -8, 8); if (J.pos.z > -7) J.pos.z = -7
-  base(task, [['Mouse', 'Aim'], ['Hold F', eye ? 'Charge and wait' : 'Charge, release to shoot'], ...(eye ? [['Release', 'Shoot when his foot turns yellow']] : [])])
+  base(task, [['Mouse', 'Aim'], ['Hold F', eye ? 'Charge and wait' : 'Charge, release to shoot'], ...(eye ? [['Release', 'Shoot when his foot turns yellow']] : []), ...(calls ? [['E', 'Pass to Oda']] : [])])
   if (hint) add('mark', '').remove()
   const foot = V(J.pos.x + 0.18, 0.115, J.pos.z - 1.35)
   ball.place(foot.x, foot.y, foot.z)
@@ -254,6 +255,11 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
   const feet = eye ? [-1, 1].map((s) => { const n = add('foot'); n.dataset.s = s; return n }) : []
   const E = { s: 'wait', t: 0, for: 1.7, side: Math.random() < 0.5 ? -1 : 1, feints }
   const lead = [...talk]
+  // Oda calls and calls. Nothing the player presses makes Jun hear it
+  const shout = calls && add('call plain on', 'Jun!'); let since = 0.5
+  if (shout) { shout.style.left = '17%'; shout.style.top = '56%' }
+  const deaf = calls && onPress((c) => { if (c !== 'KeyE') return; const h = hud.querySelector('[data-k="E"]'); h.classList.add('dead'); h.lastChild.textContent = 'Jun is not listening'; tapped() })
+  const tapped = () => { sfx.touch(); shout.style.opacity = 0.3 }
   const next = (s, dur) => { E.s = s; E.t = 0; E.for = dur; feet.forEach((n) => { n.className = 'foot' + (+n.dataset.s === E.side ? (s === 'plant' ? ' on' : s === 'feint' ? ' feint' : '') : '') }); if (s === 'plant') sfx.plant(); if (s === 'feint') sfx.touch() }
   const readKeeper = (real) => {
     E.t += real
@@ -272,6 +278,7 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
       t += real; beat += real; if (beat > 0.8) { beat = 0; sfx.heart() }
       // Gou shifts his weight from side to side: he can only push off the way he is leaning
       if (lead.length && t > lead[0][0]) { const [, m, x] = lead.shift(); bark(rival.keeper, m, x, 1.9) }
+      if (shout && (since += real) > 1.05) { since = 0; sfx.call(-0.7); shout.classList.remove('on'); void shout.offsetWidth; shout.classList.add('on'); shout.style.opacity = '' }
       if (eye) readKeeper(real)
       else { lean = Math.sin(t * 2.5 + 0.6); K.pos.x = J.pos.x * 0.14 + lean * 0.75; K.tilt = -lean * 0.24 }
       ray.setFromCamera(mouse, camera); ray.ray.intersectPlane(pl, hit)
@@ -283,7 +290,7 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
       if (charging && !held) { off(); res('shot') } else if (t > limit) { off(); res(charging ? 'shot' : 'late') }
     })
   })
-  aim.remove(); pw.remove(); lines(null); feet.forEach((n) => n.remove())
+  aim.remove(); pw.remove(); if (calls) { deaf(); shout.remove() } lines(null); feet.forEach((n) => n.remove())
   const planted = E.s === 'plant'
   if (r === 'late') { G.scale = 1; sfx.fail(); await toast('Too slow', 'r', eye ? 'Hold F, and let go when his foot turns yellow.' : 'Hold F to charge, then let go.', 1.5); return { ok: false } }
   leg.swing(); sfx.shot(); cam.shake = 0.3; await impact()
@@ -293,7 +300,8 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
   const sideOf = Math.sign(to.x - K.pos.x), withLean = eye ? !planted || sideOf === E.side : sideOf === Math.sign(lean)
   const gap = Math.abs(to.x - K.pos.x), reach = (withLean ? 2.7 : 0.95) + (pow < 0.5 ? 0.7 : 0)
   if (block && on) return blocked(block, to, T0(J, to, pow))
-  const saved = on && (scripted === 'save' || gap < reach)
+  if (scripted === 'bar' && on) { to.y = 2.34; to.x = clampN(to.x, -1.6, 1.6) }
+  const saved = on && scripted !== 'bar' && (scripted === 'save' || scripted === 'tip' || gap < reach)
   const speed = lerp(17, 34, pow); stats.shot = Math.round(speed * 3.6)
   const T = J.pos.distanceTo(to) / speed
   G.scale = 0.55
@@ -303,6 +311,8 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
   const target = saved ? V(to.x, to.y, -21.3) : to
   mode = fpv(() => ball.pos, 12)
   ball.color('#ffd21f'); await ball.kick(target, T, { curl: clampN(to.x - J.pos.x * 0.2, -1, 1) * 7 })
+  if (scripted === 'bar' && on) { sfx.post(); cam.shake = 0.5; await impact(); ball.roll(V(-to.x, 4, 9)); sfx.roar(0.6); await wait(0.7, true); G.scale = 1; return { ok: true, bar: true } }
+  if (scripted === 'tip' && saved) { sfx.touch(); cam.shake = 0.2; ball.roll(V(sideOf * 2.5, 5.4, -6)); sfx.roar(0.8); cheer(2); await wait(0.9, true); G.scale = 1; return { ok: true, saved: true } }
   if (saved) {
     sfx.save(); cam.shake = 0.2; ball.roll(V(sideOf * 7, 3, 5)); await wait(0.35, true); G.scale = 1
     if (scripted === 'save') return { ok: true, saved: true }
@@ -415,7 +425,7 @@ export async function attack({ task, script, gap = 2.1 }) {
   }
   const goal = async (a) => {
       score.i++; popScore(); sfx.roar(0.7); cheer(1.6); cam.shake = 0.35
-      await wait(0.6, true); G.scale = 1; a.act('cheer'); hud.querySelector('.task').textContent = `${CAST[a.id].name} scores`
+      await wait(0.6, true); G.scale = 1; a.act('cheer'); hud.querySelector('.task').textContent = `${CAST[a.id].name.split(' ')[0]} scores`
       for (const [i, m] of rival.squad.filter((x) => x !== rival.keeper && x !== a.id).slice(0, 3).entries()) if (A[m] !== a) A[m].run(a.pos.x + (i - 1) * 1.1, a.pos.z - 1.1 - (i % 2) * 0.5, 6)
       await wait(2.1, true)
   }

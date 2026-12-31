@@ -10,6 +10,8 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 4: The Shipyard at Night** is playable too. A defender follows Jun everywhere, so Jun learns Undertow: run without the ball, pull the defender away and send a teammate through the gap.
 
+**Mission 5: The Tidal Flat** is a pitch on the sand. The sea comes in while you play, and water slows Jun down. Oda calls for the ball and Jun does not listen.
+
 The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
 
 ## Run it
@@ -50,6 +52,7 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 - `src/roof.js`: the fish market roof and the town around it
 - `src/dam.js`: the floor of the drained dam
 - `src/shipyard.js`: the slipway between two half-built ships
+- `src/flat.js`: the sand between two islands, and the tide
 - `src/pitch.js`: the painted pitch, kerbs and signs shared by later places
 - `src/moves.js`: what Jun learns from mission 4 on, mostly without the ball
 - `src/world.js`, `src/toon.js`: the cel-shaded ferry (Three.js)

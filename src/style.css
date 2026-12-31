@@ -1,0 +1,134 @@
+:root {
+  --ink: #10213f; --yellow: #ffd21f; --red: #e8352b; --blue: #1c5fd1; --paper: #fff; --sky: #bfeaf7;
+  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --body: 'Inter Variable', system-ui, sans-serif;
+  --slam: cubic-bezier(.16, 1.3, .4, 1);
+}
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html, body { height: 100%; overflow: hidden; background: var(--sky); color: var(--ink); font: 500 16px/1.45 var(--body); user-select: none }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px }
+#world, #lines, #hud, #stage, #top, #fp { position: fixed; inset: 0 }
+#world canvas { display: block }
+#world.impact canvas { filter: grayscale(1) brightness(.62) contrast(7) }
+#world.impact.inv canvas { filter: grayscale(1) brightness(.62) contrast(7) invert(1) }
+#lines, #hud, #fp, #top { pointer-events: none }
+#lines { width: 100%; height: 100% }
+#top button, #hud button { pointer-events: auto }
+.flag { display: block; border: 2.5px solid var(--ink); flex: none }
+
+/* ---------- title ---------- */
+.title { position: absolute; inset: 0; pointer-events: auto; overflow: hidden }
+.title .fig { position: absolute; right: 2vw; top: 4vh; height: 150vh; animation: rise .8s var(--slam) both }
+.title .fig.b { right: 27vw; top: 15vh; height: 135vh; animation-delay: .12s }
+.title .fig svg { height: 100% }
+.title .copy { position: absolute; left: clamp(24px, 5vw, 84px); bottom: clamp(28px, 8vh, 90px); max-width: 620px }
+.title h1 { font: 800 clamp(64px, 12vw, 176px)/.82 var(--display); letter-spacing: -.045em; color: #fff; -webkit-text-stroke: .11em var(--ink); paint-order: stroke fill; margin-left: -.03em }
+.title p { font: 650 clamp(17px, 1.6vw, 23px)/1.35 var(--display); margin: 22px 0 24px; background: #fff; display: inline-block; padding: 7px 14px; border: 3px solid var(--ink) }
+.btn { font: 800 21px/1 var(--display); background: var(--yellow); border: 4px solid var(--ink); padding: 18px 30px; box-shadow: 0 6px 0 var(--ink); transition: transform .12s, box-shadow .12s }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--ink) }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink) }
+.btn.alt { background: #fff }
+.row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap }
+.opt { display: flex; gap: 9px; align-items: center; font-weight: 600; font-size: 15px; background: #fff; padding: 8px 12px; border: 3px solid var(--ink); cursor: pointer }
+.opt input { width: 18px; height: 18px; accent-color: var(--blue) }
+@keyframes rise { from { transform: translateY(40%) } }
+
+/* ---------- cutscene stage ---------- */
+#stage { background: var(--ink); overflow: hidden; cursor: pointer }
+.cut { position: absolute; inset: 0; overflow: hidden }
+.cut .bg, .cut .art, .cut .fx { position: absolute; inset: 0; width: 100%; height: 100% }
+.cut .art { animation: push 2.4s cubic-bezier(.1, .8, .3, 1) both }
+@keyframes push { from { transform: scale(1.18) } to { transform: scale(1.02) } }
+.cut .dots { position: absolute; inset: 0; background: radial-gradient(circle, var(--dot) 34%, transparent 37%) 0 0/20px 20px; mask: linear-gradient(200deg, #000 5%, transparent 62%) }
+.panel { position: absolute; inset: 0; overflow: hidden }
+.edge { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.who { position: absolute; height: var(--h); top: var(--t); left: var(--x); transform: translateX(-50%) }
+.who svg { height: 100%; display: block; overflow: visible }
+.who > div { height: 100%; animation: inR .34s var(--slam) both }
+.who.l > div { animation-name: inL }
+.who.quiet svg { animation: breathe 3s ease-in-out infinite; transform-origin: 50% 90% }
+.who.hot svg { animation: rage .09s steps(2) 7, breathe 1.1s ease-in-out .65s infinite; transform-origin: 50% 90% }
+.who.act svg { animation: drive 1.3s cubic-bezier(.1, .8, .3, 1) both }
+@keyframes inR { from { transform: translateX(46%) scale(1.12) } }
+@keyframes inL { from { transform: translateX(-46%) scale(1.12) } }
+@keyframes breathe { 50% { transform: scaleY(1.009) rotate(.35deg) } }
+@keyframes rage { 0% { transform: translate(-9px, 5px) } 100% { transform: translate(9px, -5px) } }
+@keyframes drive { from { transform: translate(-9%, 5%) scale(.9) rotate(-3deg) } to { transform: translate(3%, -1%) scale(1.06) } }
+.mouth-b { opacity: 0 }
+.talking .mouth-a { animation: flapA .17s steps(1) infinite }
+.talking .mouth-b { animation: flapB .17s steps(1) infinite }
+@keyframes flapA { 50% { opacity: 0 } }
+@keyframes flapB { 50% { opacity: 1 } }
+.eyes { transform-origin: 200px 228px; animation: blink 3.7s infinite }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1) } 97.5% { transform: scaleY(.07) } }
+.coin > g { animation: flip .5s linear infinite }
+@keyframes flip { 50% { transform: translateY(-46px) scaleX(.08) } }
+
+.line { position: absolute; left: var(--lx); top: var(--ly); width: min(46vw, 640px); transform: translate(-50%, -50%) }
+.line .nm { display: inline-flex; align-items: center; gap: 9px; background: var(--ink); color: #fff; font: 700 17px/1 var(--display); padding: 6px 13px 6px 6px; position: relative; z-index: 1; margin-left: 18px }
+.line .nm .flag { border-color: #fff; border-width: 2px }
+.line .tx { background: #fff; border: 5px solid var(--ink); padding: 20px 26px 22px; font: 700 clamp(21px, 2.35vw, 35px)/1.16 var(--display); margin-top: -8px; letter-spacing: -.012em; animation: pop .22s var(--slam) both; text-wrap: balance }
+.line.think .tx { background: var(--ink); color: #fff; border-color: #fff; font-weight: 550 }
+.line.shout { rotate: -2.5deg }
+.line.shout .tx { font-weight: 800; font-size: clamp(30px, 4.1vw, 62px); line-height: .98; letter-spacing: -.03em; background: var(--ink); color: #fff; border: 0; padding: 34px 44px 38px; clip-path: polygon(0 12%, 7% 9%, 5% 0, 17% 6%, 32% 0, 45% 6%, 62% 1%, 74% 7%, 90% 0, 91% 10%, 100% 14%, 96% 38%, 100% 58%, 96% 74%, 100% 92%, 88% 91%, 80% 100%, 66% 93%, 48% 100%, 35% 93%, 18% 99%, 14% 90%, 1% 94%, 4% 70%, 0 52%, 4% 32%) }
+@keyframes pop { from { transform: scale(.8) } }
+.sfx { position: absolute; font: 800 clamp(70px, 14vw, 230px)/.8 var(--display); letter-spacing: -.06em; color: #fff; -webkit-text-stroke: .09em var(--ink); paint-order: stroke fill; left: 7vw; bottom: 8vh; rotate: -8deg; animation: pop .25s var(--slam) both }
+.draw { stroke-dasharray: 2400; animation: draw .5s cubic-bezier(.2, .7, .2, 1) both }
+@keyframes draw { from { stroke-dashoffset: 2400 } to { stroke-dashoffset: 0 } }
+.pop { transform-box: fill-box; transform-origin: center; animation: popin .3s .1s var(--slam) both }
+@keyframes popin { from { transform: scale(0) } }
+.ring { transform-origin: 800px 520px; animation: popin .5s cubic-bezier(.1, .9, .3, 1) both }
+.nextkey { position: absolute; right: 26px; bottom: 22px; display: flex; gap: 10px; align-items: center; font: 650 15px var(--body); background: #fff; border: 3px solid var(--ink); padding: 7px 12px }
+.skip { position: absolute; right: 26px; top: 22px; background: #fff; border: 3px solid var(--ink); padding: 8px 14px; font: 650 15px var(--body) }
+kbd { font: 700 13px/1 var(--body); background: var(--ink); color: #fff; padding: 5px 8px; border-radius: 4px; white-space: nowrap }
+
+/* ---------- match HUD ---------- */
+.score { position: absolute; left: 24px; top: 22px; display: flex; align-items: stretch; border: 4px solid var(--ink); background: #fff; font: 800 26px/1 var(--display) }
+.score span { padding: 10px 14px; display: flex; align-items: center; gap: 9px }
+.score .n { background: var(--ink); color: #fff; font-variant-numeric: tabular-nums; min-width: 92px; justify-content: center }
+.score i { width: 14px; height: 24px; border: 2.5px solid var(--ink) }
+.score .min { font: 650 16px var(--body); font-variant-numeric: tabular-nums; border-left: 4px solid var(--ink) }
+.task { position: absolute; top: 22px; left: 50%; translate: -50% 0; background: var(--yellow); border: 4px solid var(--ink); padding: 11px 20px; font: 750 21px/1.1 var(--display); text-align: center; animation: pop .25s var(--slam) both }
+.help { position: absolute; left: 24px; bottom: 24px; display: grid; gap: 7px; font-weight: 650; font-size: 15px }
+.help div { background: #fff; border: 3px solid var(--ink); padding: 6px 11px 6px 7px; display: flex; gap: 9px; align-items: center; width: max-content }
+.help .on { background: var(--yellow) }
+.stam { position: absolute; left: 50%; bottom: 30px; translate: -50% 0; width: 240px; height: 16px; border: 3.5px solid var(--ink); background: #fff }
+.stam b { display: block; height: 100%; background: var(--blue); transform-origin: left }
+.mark { position: absolute; translate: -50% -100%; background: #fff; border: 3.5px solid var(--ink); font: 800 17px/1 var(--display); padding: 7px 11px; white-space: nowrap }
+.mark.open { background: var(--yellow) } .mark.warn { background: var(--red); color: #fff; font-size: 24px; border-radius: 50%; padding: 6px 14px }
+.ringui { position: absolute; width: 170px; height: 170px; translate: -50% -50% }
+.ringui svg { width: 100%; height: 100%; overflow: visible }
+.aim { position: absolute; width: 64px; height: 64px; translate: -50% -50% }
+.power { position: absolute; width: 230px; height: 24px; translate: -50% 0; border: 4px solid var(--ink); background: linear-gradient(90deg, #fff 0 55%, var(--yellow) 55% 88%, var(--red) 88%) }
+.power b { position: absolute; top: -9px; bottom: -9px; width: 7px; background: var(--ink); translate: -50% 0 }
+.toast { position: absolute; left: 50%; top: 32%; translate: -50% -50%; text-align: center; font: 800 clamp(44px, 7.4vw, 116px)/.9 var(--display); letter-spacing: -.045em; color: #fff; -webkit-text-stroke: .11em var(--ink); paint-order: stroke fill; rotate: -4deg; animation: pop .22s var(--slam) both; white-space: nowrap }
+.toast small { display: block; font: 700 21px/1.2 var(--display); letter-spacing: 0; color: var(--ink); -webkit-text-stroke: 0; background: #fff; border: 4px solid var(--ink); padding: 8px 14px; width: max-content; margin: 16px auto 0 }
+.toast.y { color: var(--yellow) } .toast.r { color: var(--red) }
+.boot { position: absolute; bottom: -9vh; left: 55%; height: 52vh; transform-origin: 50% 100%; transition: transform .16s cubic-bezier(.2, .9, .3, 1) }
+.boot svg { height: 100%; overflow: visible }
+
+/* ---------- score card, awakening, end ---------- */
+.card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: var(--red); color: #fff }
+.card.g { background: var(--yellow); color: var(--ink) }
+.card .big { font: 800 clamp(120px, 27vw, 400px)/.8 var(--display); letter-spacing: -.07em; font-variant-numeric: tabular-nums; animation: pop .3s var(--slam) both }
+.card .sub { font: 750 clamp(20px, 2.6vw, 38px) var(--display); margin-top: 26px }
+.wake { position: absolute; inset: 0; background: #fff; overflow: hidden }
+.wake .t { position: absolute; left: 6vw; bottom: 9vh }
+.wake h2 { font: 800 clamp(80px, 16vw, 250px)/.8 var(--display); letter-spacing: -.06em; color: var(--ink); animation: pop .3s var(--slam) both }
+.wake p { font: 650 clamp(18px, 1.8vw, 27px)/1.3 var(--display); margin-top: 26px; max-width: 21em }
+.wake .art { position: absolute; inset: 0; width: 100%; height: 100% }
+.wake .who { --h: 210vh }
+.end { position: absolute; inset: 0; background: var(--yellow); overflow: auto; pointer-events: auto }
+.end .in { position: relative; z-index: 1; padding: clamp(28px, 8vh, 90px) clamp(24px, 6vw, 100px); max-width: 860px }
+.end h2 { font: 800 clamp(48px, 7.4vw, 112px)/.9 var(--display); letter-spacing: -.045em }
+.end dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 26px; margin: 30px 0; font-size: 18px }
+.end dt { font-weight: 600 } .end dd { font: 800 20px var(--display); margin: 0; font-variant-numeric: tabular-nums }
+.end .nx { font: 650 20px/1.4 var(--display); margin-bottom: 26px; max-width: 32em }
+.end .fig { position: fixed; right: 0; top: 6vh; height: 165vh } .end .fig svg { height: 100% }
+.pause { position: absolute; inset: 0; background: rgba(191, 234, 247, .93); display: grid; place-content: center; gap: 18px; pointer-events: auto; justify-items: center }
+.pause h2 { font: 800 76px/1 var(--display); letter-spacing: -.04em }
+.load { position: absolute; inset: 0; display: grid; place-content: center; background: var(--yellow); font: 800 30px var(--display) }
+@media (max-width: 760px) { .title .fig.b { display: none } .title .fig { opacity: .9; right: -30vw } .line { width: 82vw; left: 50%; top: 78% } .help { display: none } .task { top: 90px; width: 88vw } }
+@media (prefers-reduced-motion: reduce) { .who > div, .cut .art, .who.hot svg, .who.act svg { animation: none } }

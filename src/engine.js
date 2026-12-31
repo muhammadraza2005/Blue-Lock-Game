@@ -9,6 +9,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75))
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 export const scene = new THREE.Scene()
+export const view = { scene, hidden: false }
 export const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 900)
 scene.add(camera)
 
@@ -29,7 +30,7 @@ export function step(real) {
     G.time += dt
     for (const u of [...G.updaters]) u(dt, real)
   }
-  renderer.render(scene, camera)
+  if (!view.hidden) renderer.render(view.scene, camera)
 }
 let last = 0
 export function start() {

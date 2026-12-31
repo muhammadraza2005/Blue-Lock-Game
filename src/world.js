@@ -9,10 +9,19 @@ const box = (x, y, z) => new THREE.BoxGeometry(x, y, z)
 
 const seaVert = `varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`
 
+const tint = { sun: { value: 0 } }
+let hemi, sun
+/** 'day' or 'sunset' */
+export function setLight(m) {
+  const s = m === 'sunset'
+  tint.sun.value = s ? 1 : 0
+  sun.color.set(s ? '#ffb070' : '#fff3d6'); sun.position.set(s ? -34 : -18, s ? 13 : 34, 14); sun.intensity = s ? 2.6 : 2.3
+  hemi.color.set(s ? '#ffd9c2' : '#ffffff'); hemi.groundColor.set(s ? '#8a7fb0' : '#a9d6e6'); hemi.intensity = s ? 1.35 : 1.7
+}
 export function buildWorld() {
   scene.background = new THREE.Color('#bfeaf7')
-  scene.add(new THREE.HemisphereLight('#ffffff', '#a9d6e6', 1.7))
-  const sun = new THREE.DirectionalLight('#fff3d6', 2.3)
+  hemi = new THREE.HemisphereLight('#ffffff', '#a9d6e6', 1.7); scene.add(hemi)
+  sun = new THREE.DirectionalLight('#fff3d6', 2.3)
   sun.position.set(-18, 34, 14)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
@@ -25,11 +34,11 @@ export function buildWorld() {
 }
 
 function sky() {
-  const u = { t: { value: 0 } }
+  const u = { t: { value: 0 }, s: tint.sun }
   const m = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: u,
     vertexShader: `varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `varying vec3 d; uniform float t;
+    fragmentShader: `varying vec3 d; uniform float t; uniform float s;
       float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
       float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       float fb(vec2 p){ return n(p)*.55+n(p*2.1)*.28+n(p*4.3)*.17; }
@@ -41,6 +50,7 @@ function sky() {
         float lit=fb(p+vec2(.09,-.16))+.12-abs(y-.14)*1.5;
         float cl=smoothstep(.60,.615,base);
         vec3 cc=mix(vec3(.80,.90,.955),vec3(1.),smoothstep(.60,.61,lit*.5+base*.48));
+        vec3 dusk=mix(vec3(1.,.72,.45),vec3(.42,.45,.78),smoothstep(0.,.6,y)); c=mix(c,dusk,s); cc=mix(cc,mix(vec3(.95,.52,.45),vec3(1.,.86,.66),step(.9,cc.r)),s);
         c=mix(c,cc,cl*step(.015,v.y));
         gl_FragColor=vec4(c,1.); }`,
   }))
@@ -49,10 +59,10 @@ function sky() {
 }
 
 function sea() {
-  const u = { t: { value: 0 } }
+  const u = { t: { value: 0 }, s: tint.sun }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), new THREE.ShaderMaterial({
     uniforms: u, vertexShader: seaVert,
-    fragmentShader: `varying vec3 w; uniform float t;
+    fragmentShader: `varying vec3 w; uniform float t; uniform float s;
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5); }
       float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       void main(){
@@ -65,7 +75,7 @@ function sea() {
         float side=abs(w.x)-18.5; float wake=step(side+n(vec2(w.z*.25-t*3.,w.x*.4))*4.,3.2)*step(0.,side)*step(-60.,w.z);
         float st=step(28.,w.z)*step(abs(w.x),16.+(w.z-28.)*.12)*step(.42,n(vec2(w.x*.35,w.z*.10-t*1.9)));
         c=mix(c,vec3(.93,1.,1.),max(wake,st*(1.-smoothstep(60.,260.,w.z))));
-        c=mix(c,vec3(.80,.945,.975),smoothstep(140.,620.,d));
+        c=mix(c,c*vec3(1.25,.72,.72)+vec3(.12,.05,0.),s); c=mix(c,mix(vec3(.80,.945,.975),vec3(1.,.72,.45),s),smoothstep(140.,620.,d));
         gl_FragColor=vec4(c,1.); }`,
   }))
   m.rotation.x = -Math.PI / 2
@@ -137,6 +147,18 @@ function deck() {
   for (const s of [-1, 1]) { wall(-8.1, 22.4 * s, 10.6, 0.4); wall(8.1, 22.4 * s, 10.6, 0.4) }
 }
 
+const nets = []
+/** Push the net out where the ball hits; it springs back. */
+export function hitNet(side, x, y) { for (const n of nets) if (n.s === side && n.main) { n.a = 1; n.t = 0; n.x = side < 0 ? -x : x; n.y = y - 1.15 } }
+onUpdate((dt) => {
+  for (const n of nets) {
+    if (n.a < 0.004) continue
+    n.t += dt; n.a *= Math.exp(-2.2 * dt)
+    const p = n.m.geometry.attributes.position, k = n.a * Math.cos(n.t * 9) * 0.85
+    for (let i = 0; i < p.count; i++) { const bx = n.base[i * 3], by = n.base[i * 3 + 1], d2 = (bx - n.x) ** 2 + (by - n.y) ** 2; p.setZ(i, k * Math.exp(-d2 * 0.9)) }
+    p.needsUpdate = true
+  }
+})
 function goals() {
   const net = canvasTex(128, 128, (c) => { c.clearRect(0, 0, 128, 128); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 3; for (let i = 0; i <= 128; i += 16) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 128); c.moveTo(0, i); c.lineTo(128, i); c.stroke() } })
   net.wrapS = net.wrapT = THREE.RepeatWrapping
@@ -146,7 +168,7 @@ function goals() {
     const post = new THREE.CylinderGeometry(0.075, 0.075, PITCH.goalH, 10)
     for (const x of [-1, 1]) { const p = mesh(post, '#ffffff'); p.position.set(x * PITCH.goalHW, PITCH.goalH / 2, 0); g.add(p) }
     const bar = mesh(new THREE.CylinderGeometry(0.075, 0.075, PITCH.goalHW * 2 + 0.15, 10), '#ffffff'); bar.rotation.z = Math.PI / 2; bar.position.y = PITCH.goalH; g.add(bar)
-    const pl = (w, h, x, y, z, ry, rx = 0) => { const ge = new THREE.PlaneGeometry(w, h); const uv = ge.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w * 0.9, uv.getY(i) * h * 0.9); const m = new THREE.Mesh(ge, nm); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); g.add(m) }
+    const pl = (w, h, x, y, z, ry, rx = 0) => { const ge = new THREE.PlaneGeometry(w, h, Math.round(w * 4), Math.round(h * 4)); const uv = ge.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w * 0.9, uv.getY(i) * h * 0.9); const m = new THREE.Mesh(ge, nm); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); g.add(m); nets.push({ m, s, base: ge.attributes.position.array.slice(), a: 0, x: 0, y: 0, main: z > 1 }) }
     pl(5, 2.3, 0, 1.15, 1.6, 0); pl(1.6, 2.3, -2.5, 1.15, 0.8, Math.PI / 2); pl(1.6, 2.3, 2.5, 1.15, 0.8, Math.PI / 2); pl(5, 1.6, 0, 2.3, 0.8, 0, Math.PI / 2)
     g.position.z = 22 * s
     if (s < 0) g.rotation.y = Math.PI

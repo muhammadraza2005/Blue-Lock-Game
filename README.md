@@ -4,6 +4,8 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 1: Ferry Deck** is playable. It opens with the penalty that broke Jun's hand, then follows Kamome Island's first match. You play the moments when Jun has the ball. When Tetsuura attack, you chase them live and see each goal go in. Every player gets the same story and the same 3-1 result; if a moment goes wrong, you retry it.
 
+**Mission 2: Fish Market Roof** is playable too. The pitch slopes, so the ball always rolls to the low side, and Jun learns Keeper's Eye: wait until the keeper puts his weight down, then shoot to the other side.
+
 The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
 
 ## Run it
@@ -15,6 +17,10 @@ npm run dev
 
 Then open http://localhost:5188.
 
+In development the title screen lists every mission, and you can start each one from any part. Jumping ahead does not change your story progress. Add `?story` to the address to see what players get.
+
+In a production build (`npm run build`, then `npm run preview`) the missions open in order. Progress is saved in the browser after every part, so a player continues where they stopped.
+
 ## Controls
 
 | Key | Action |
@@ -24,7 +30,7 @@ Then open http://localhost:5188.
 | Mouse | Move the keeper's gloves in the flashback |
 | Space | First touch, cut past a tackle, slide, next line |
 | E | Pass |
-| Mouse, hold F | Aim, charge and release to shoot |
+| Mouse, hold F | Aim, charge and release to shoot. With Keeper's Eye, hold until his foot turns yellow |
 | Q | Skip scene |
 | Esc / M | Pause / mute |
 
@@ -35,7 +41,9 @@ Then open http://localhost:5188.
 - `src/stage.js`, `src/art.js`, `src/warm.js`: cutscene cuts, painted places and the yellow cutscene palette
 - `src/school.js`: the flashback pitch in the rain
 - `src/moments.js`: first touch, running, passing, shooting, chasing and the penalty save
-- `src/match1.js`: the script of the first match
+- `src/match1.js`, `src/match2.js`: the script of each match, with shared helpers in `src/scene.js`
+- `src/missions.js`: the mission list, saved progress and the league table
+- `src/roof.js`: the fish market roof and the town around it
 - `src/world.js`, `src/toon.js`: the cel-shaded ferry (Three.js)
 - `src/audio.js`: all sound and music, synthesised in the browser
 

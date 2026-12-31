@@ -1,15 +1,16 @@
 import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource-variable/inter'
 import './style.css'
-import { G, camera, mount, start, step, onPress, keys, mouse } from './engine.js'
+import { G, camera, mount, start, step, onPress, keys, mouse, view } from './engine.js'
 import { buildWorld } from './world.js'
 import { buildCast, Ball } from './actor.js'
 import { figure } from './portraits.js'
 import { initAudio, music, sfx, toggleMute } from './audio.js'
-import { orbit, stats, setActors, setSchool } from './moments.js'
+import { orbit, stats, setActors, setSchool, setMatch } from './moments.js'
 import { setExtras } from './stage.js'
 import { buildSchool } from './school.js'
-import { playMatch } from './match1.js'
+import { TETSUURA } from './match1.js'
+import { MISSIONS, DEV, progress, isOpen, reached, finished, startOver, upNext, league } from './missions.js'
 
 const top = document.getElementById('top')
 top.innerHTML = '<div class="load">Boarding the ferry…</div>'
@@ -22,6 +23,7 @@ start()
 
 let playing = false
 function lineup() {
+  setMatch(TETSUURA)
   A.jun.show(true)
   A.jun.place(0, 5, 0); A.oda.place(5, 1, 0); A.minato.place(-6, 9, 0); A.hayate.place(6, 11, 0); A.sora.place(0, 20.5, 0)
   A.toma.place(-4, -3, 0); A.kuroda.place(-3, -10, 0); A.reiji.place(4, -12, 0); A.shun.place(9, -6, 0); A.gou.place(0, -21.3, 0).act('ready')
@@ -29,27 +31,39 @@ function lineup() {
 }
 function title() {
   playing = false; lineup(); orbit()
+  const next = upNext(), M = MISSIONS
+  const label = !next ? '' : next.part ? `Continue mission ${next.m + 1}` : `Play mission ${next.m + 1}`
+  // development lists every mission with a part to start from; players only see missions they have reached
+  const rows = M.map((m, i) => (DEV || progress.done || progress.at) ? `<div class="pick"><button data-m="${i}" ${isOpen(i) ? '' : 'disabled'}><b>${i + 1}</b><span>${m.name}<small>${!isOpen(i) ? `Finish mission ${i} first` : m.place}</small></span></button>${DEV ? `<select data-p="${i}" aria-label="Start mission ${i + 1} from">${m.parts.map((p, k) => `<option value="${k}">${k + 1}. ${p}</option>`).join('')}</select>` : ''}</div>` : '').join('')
   top.innerHTML = `<div class="title"><div class="fig b">${figure('toma', 'cold', 'stand', { turn: 0.5 })}</div><div class="fig">${figure('jun', 'angry', 'fist', { turn: -0.5 })}</div>
     <div class="copy"><h1>Saltline</h1><p>A goalkeeper with a broken hand has to become a striker.</p>
-    <div class="row"><button class="btn">Play mission 1</button><label class="opt"><input type="checkbox" ${G.calm ? 'checked' : ''}> Less flashing and shake</label></div></div></div>`
-  const go = top.querySelector('.btn'); go.focus()
-  go.onclick = () => begin(0)
-  top.querySelector('input').onchange = (e) => { G.calm = e.target.checked }
+    ${rows ? `<div class="missions">${DEV ? '<span class="dev">Development: every mission is open</span>' : ''}${rows}</div>` : ''}
+    <div class="row">${label ? `<button class="btn" data-go>${label}</button>` : ''}${progress.done || progress.at ? '<button class="btn alt" data-new>Start over</button>' : ''}<label class="opt"><input type="checkbox" ${G.calm ? 'checked' : ''}> Less flashing and shake</label></div></div></div>`
+  const $ = (q) => top.querySelector(q), go = $('[data-go]'), again = $('[data-new]')
+  if (go) { go.focus(); go.onclick = () => begin(next.m, next.part) }
+  top.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => begin(+b.dataset.m, +($(`[data-p="${b.dataset.m}"]`)?.value || 0)) })
+  // starting over needs a second click, because it clears the save
+  if (again) again.onclick = () => { if (again.dataset.sure) { startOver(); title() } else { again.dataset.sure = 1; again.textContent = 'Erase progress?' } }
+  $('input').onchange = (e) => { G.calm = e.target.checked }
 }
-async function begin(from) {
+async function begin(m, from = 0) {
   initAudio(); sfx.horn(); top.innerHTML = ''; playing = true
   document.activeElement?.blur()
   Object.assign(stats, { retries: 0, best: null, dead: 0, shot: 0 })
-  await playMatch(A, ball, from)
-  end()
+  await MISSIONS[m].play(A, ball, from, (part) => reached(m, part))
+  finished(m); end(m)
 }
-function end() {
+function end(m) {
   playing = false; music('title'); lineup(); orbit()
-  top.innerHTML = `<div class="end"><div class="fig">${figure('jun', 'smile', 'fist', { turn: -0.4 })}</div><div class="in"><h2>Mission 1 complete</h2>
-    <dl><dt>Result</dt><dd>Kamome 1, Tetsuura 3</dd><dt>Learned</dt><dd>Dead Touch</dd><dt>Closest first touch</dt><dd>${stats.best === null ? 'None' : Math.round(stats.best * 1000) + ' ms off perfect'}</dd><dt>Goal speed</dt><dd>${stats.shot} km/h</dd><dt>Retries</dt><dd>${stats.retries}</dd></dl>
-    <p class="nx">Next: the fish market roof. The pitch slopes, and Kamome have to win.</p>
-    <div class="row"><button class="btn">Play again</button><button class="btn alt">Title screen</button></div></div></div>`
-  const [a, b] = top.querySelectorAll('.btn'); a.onclick = () => begin(0); b.onclick = title
+  const M = MISSIONS[m], more = m + 1 < MISSIONS.length
+  const table = league(m + 1).map((t, i) => `<tr${t.name === 'Kamome' ? ' class="us"' : ''}><td>${i + 1}</td><td>${t.name}</td><td>${t.played}</td><td>${t.gd > 0 ? '+' : ''}${t.gd}</td><td>${t.pts}</td></tr>`).join('')
+  top.innerHTML = `<div class="end"><div class="fig">${figure('jun', 'smile', 'fist', { turn: -0.4 })}</div><div class="in"><h2>Mission ${m + 1} complete</h2>
+    <dl><dt>Result</dt><dd>${M.result}</dd><dt>Learned</dt><dd>${M.learned}</dd><dt>Closest first touch</dt><dd>${stats.best === null ? 'None' : Math.round(stats.best * 1000) + ' ms off perfect'}</dd><dt>Goal speed</dt><dd>${stats.shot} km/h</dd><dt>Retries</dt><dd>${stats.retries}</dd></dl>
+    <table class="league"><tr><th></th><th>Salt League</th><th>Played</th><th>Goal difference</th><th>Points</th></tr>${table}</table>
+    <p class="nx">${M.next}</p>
+    <div class="row">${more ? `<button class="btn" data-next>Play mission ${m + 2}</button>` : ''}<button class="btn${more ? ' alt' : ''}" data-again>Play again</button><button class="btn alt" data-title>Title screen</button></div></div></div>`
+  const on = (k, f) => { const b = top.querySelector(`[data-${k}]`); if (b) b.onclick = f }
+  on('next', () => begin(m + 1)); on('again', () => begin(m)); on('title', title); top.querySelector('.btn').focus({ preventScroll: true })
 }
 function pause(on) {
   if (!playing) return
@@ -65,4 +79,4 @@ onPress((c) => {
 })
 addEventListener('blur', () => pause(true))
 title()
-if (import.meta.env.DEV) window.__game = { S, camera, A, ball, G, step, keys, mouse, begin, stats }
+if (import.meta.env.DEV) window.__game = { S, camera, A, ball, G, step, keys, mouse, begin, stats, view }

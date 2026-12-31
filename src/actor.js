@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { scene, camera, onUpdate, damp, view } from './engine.js'
 import { mesh, toon, canvasTex } from './toon.js'
-import { figure, runPose } from './portraits.js'
+import { figure, runPose, CAST } from './portraits.js'
 
 const U = 1.8 / 1200 // drawing units to metres
 const VIEW = { x: -180, y: 20, w: 760, h: 1200 }
@@ -11,7 +11,7 @@ const FRAMES = [
   ['f0', 'tense', runPose(0)], ['f1', 'tense', runPose(1)], ['f2', 'tense', runPose(2)], ['f3', 'tense', runPose(3)], ['idle', 'calm', 'stand'],
   ['b0', 'calm', runPose(0), 1], ['b1', 'calm', runPose(1), 1], ['b2', 'calm', runPose(2), 1], ['b3', 'calm', runPose(3), 1], ['bidle', 'calm', 'stand', 1],
   ['s0', 'tense', 'side0', 0, T1], ['s1', 'tense', 'side1', 0, T1], ['s2', 'tense', 'side2', 0, T1], ['s3', 'tense', 'side1', 0, T1],
-  ['kick', 'focus', 'strike', 0, T1], ['bkick', 'focus', 'strike', 1], ['slide', 'tense', 'windup'], ['cheer', 'shout', 'cheer'], ['slump', 'hurt', 'slump'],
+  ['kick', 'focus', 'strike', 0, T1], ['bkick', 'focus', 'strike', 1], ['slide', 'tense', 'windup'], ['cheer', 'joy', 'cheer'], ['slump', 'hurt', 'slump'],
 ]
 const KEEPER = [['ready', 'tense', 'ready'], ['dive', 'tense', 'reach']]
 
@@ -47,7 +47,7 @@ export class Actor {
     onUpdate((dt) => this.update(dt))
   }
   async load() {
-    const keeper = ['gou', 'sora', 'wataru', 'yuto', 'sumi'].includes(this.id)
+    const keeper = CAST[this.id].gloves || this.id === 'sumi'
     await Promise.all([...FRAMES, ...(keeper ? KEEPER : [])].map(async ([k, mood, pose, back, o]) => { this.tex[k] = await load(figure(this.id, mood, pose, { back: !!back, ...o, attrs: 'width="380" height="600"' })) }))
     this.mat.map = this.tex.idle; this.mat.needsUpdate = true
   }
@@ -97,7 +97,7 @@ export class Actor {
 }
 
 export async function buildCast() {
-  const H = { jun: 1.77, oda: 1.6, minato: 1.92, hayate: 1.7, sora: 1.62, toma: 1.88, kuroda: 1.92, reiji: 1.82, shun: 1.76, gou: 2.04, wataru: 1.84, genta: 1.8, masa: 1.9, kei: 1.78, ryo: 1.72, sumi: 1.68, nao: 1.74, daichi: 1.9, haru: 1.8, yuto: 1.84 }
+  const H = { jun: 1.77, oda: 1.6, minato: 1.92, hayate: 1.7, sora: 1.62, toma: 1.88, kuroda: 1.92, reiji: 1.82, shun: 1.76, gou: 2.04, wataru: 1.84, genta: 1.8, masa: 1.9, kei: 1.78, ryo: 1.72, sumi: 1.68, nao: 1.74, daichi: 1.9, haru: 1.8, yuto: 1.84, renji: 1.83, tetsuo: 1.86, goro: 1.94, isamu: 1.76, daiki: 1.88 }
   const cast = Object.fromEntries(Object.entries(H).map(([id, h]) => [id, new Actor(id, h)]))
   await loadSquad(cast, [...HOME, ...TITLE])
   return cast

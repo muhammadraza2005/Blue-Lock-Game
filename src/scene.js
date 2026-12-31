@@ -10,7 +10,7 @@ export async function scene(track, lines) {
   for (const l of lines) await (typeof l === 'function' ? l() : say(l))
   G.skip = false; closeStage()
 }
-const as = (who) => (o) => ({ who, ...o })
+export const as = (who) => (o) => ({ who, ...o })
 export const J = as('jun'), O = as('oda'), T = as('toma'), W = as('wataru'), H = as('hayate'), M = as('minato'), S = as('sumi')
 /** Run a mission's parts in order. onPart is told where the player is, so progress can be saved. */
 export async function runParts(parts, from, onPart) {

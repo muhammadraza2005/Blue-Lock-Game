@@ -456,9 +456,9 @@ export async function mateScores({ who, from = 'jun', to, carry, at, T = 0.75, s
 const SLOTS = [[19, 47], [81, 47], [36, 72], [64, 72]]
 /**
  * Jun has his back to goal and cannot see Oda. Her shout comes first; the wall copies it from other sides.
- * Point the mouse at her voice and press E. hard: the copies look the same, so only the order and the sound help.
+ * Point the mouse at her voice and press E. quiet: she says it once, softly, and there is no wall to copy it. hard: the copies look the same, so only the order and the sound help.
  */
-export async function theCall({ defenders, task, hard = false, waves = 4, hold = 1.9 }) {
+export async function theCall({ defenders, task, hard = false, quiet = false, waves = 4, hold = 1.9 }) {
   const J = A.jun; J.show(false); J.stop(); G.scale = 0.55
   base(task, [['Mouse', 'Point at her voice'], ['E', 'Pass']]); ball.give(J)
   cam.p.set(J.pos.x, 1.62, J.pos.z); cam.l.set(J.pos.x, 1.2, J.pos.z + 8)
@@ -470,7 +470,7 @@ export async function theCall({ defenders, task, hard = false, waves = 4, hold =
     words.forEach((w) => w.n.remove()); words = []; t = 0; wave++; if (wave >= waves) return
     let real; do real = Math.floor(Math.random() * 4); while (real === last); last = real
     const rest = [0, 1, 2, 3].filter((i) => i !== real).sort(() => Math.random() - 0.5).slice(0, wave ? 3 : 2)
-    words = [real, ...rest].map((s, i) => { const n = add('call' + (i && !hard ? ' copy' : ''), 'Jun!'); n.style.left = SLOTS[s][0] + '%'; n.style.top = SLOTS[s][1] + '%'; n.dataset.real = i ? '' : 1; return { n, s, at: i ? 0.3 + i * (hard ? 0.2 : 0.24) : 0.12, on: false, real: !i } })
+    words = (quiet ? [real] : [real, ...rest]).map((s, i) => { const n = add('call' + (i && !hard ? ' copy' : '') + (quiet ? ' soft' : ''), quiet ? 'Jun.' : 'Jun!'); n.style.left = SLOTS[s][0] + '%'; n.style.top = SLOTS[s][1] + '%'; n.dataset.real = i ? '' : 1; return { n, s, at: i ? 0.3 + i * (hard ? 0.2 : 0.24) : 0.12, on: false, real: !i } })
   }
   next()
   const r = await new Promise((res) => {

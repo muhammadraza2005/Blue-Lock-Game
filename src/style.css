@@ -204,3 +204,9 @@ body:has(.toast) .task { visibility: hidden }
 /* a key that does nothing because Jun is not listening */
 .help .dead { opacity: .75; text-decoration: none }
 .help .dead kbd { text-decoration: line-through; background: #9a9486 }
+.mitt { position: absolute; width: min(20vw, 270px) } .mitt svg { width: 100%; display: block; overflow: visible }
+.call.soft { font-size: clamp(30px, 3.4vw, 52px); color: var(--ink); -webkit-text-stroke-color: #fff; opacity: .85 }
+/* rain in front of the drawn scenes */
+.rainfall { position: absolute; inset: -30%; pointer-events: none; opacity: .75; background: repeating-linear-gradient(94deg, transparent 0 41px, #fff 41px 43px, transparent 43px 97px), repeating-linear-gradient(94deg, transparent 0 67px, #fff 67px 69px, transparent 69px 131px); mask: repeating-linear-gradient(180deg, transparent 0 70px, #000 90px 150px, transparent 170px 230px); animation: rainfall .45s linear infinite }
+@keyframes rainfall { to { transform: translate(-16px, 230px) } }
+@media (prefers-reduced-motion: reduce) { .rainfall { animation: none } }

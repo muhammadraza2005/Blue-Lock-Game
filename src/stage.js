@@ -115,6 +115,7 @@ export async function say(o) {
     if (kind === 'think') C.insertAdjacentHTML('beforeend', '<div class="veil"></div>')
     if (!o.empty) C.append(who(o, o.x || (right ? 72 : 28), true, (right ? -1 : 1) * (kind === 'think' ? 0.3 : 0.5)))
   }
+  if (view.rain && !ART[o.bg]) C.insertAdjacentHTML('beforeend', '<div class="rainfall"></div>')
   const ln = document.createElement('div'); ln.className = 'line ' + kind
   ln.style.cssText = `--lx:${o.lx || (o.vs ? (right ? 46 : 55) : right ? 29 : 70)}%;--ly:${o.ly || (o.vs ? 82 : 60)}%`
   const nm = document.createElement('div'); nm.className = 'nm'; nm.append(flagEl(c.flag, 22), /^(Capt|Coach)/.test(c.name) ? c.name : c.name.split(' ')[0])

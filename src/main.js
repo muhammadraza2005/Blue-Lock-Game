@@ -1,7 +1,8 @@
 import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource-variable/inter'
 import './style.css'
-import { G, camera, mount, start, step, onPress, keys, mouse, view } from './engine.js'
+import { G, camera, mount, start, step, onPress, keys, mouse, view, PHONE } from './engine.js'
+import { watchTurn, fullScreen, letGo } from './touch.js'
 import { buildWorld } from './world.js'
 import { buildCast, loadSquad, Ball } from './actor.js'
 import { figure } from './portraits.js'
@@ -48,7 +49,7 @@ function title() {
   $('input').onchange = (e) => { G.calm = e.target.checked }
 }
 async function begin(m, from = 0) {
-  initAudio(); sfx.horn(); top.innerHTML = ''; playing = true
+  fullScreen(); initAudio(); sfx.horn(); top.innerHTML = ''; playing = true
   document.activeElement?.blur()
   const T = MISSIONS[m].team, need = [...T.squad, ...(T.extras || [])]
   if (need.some((id) => !A[id].mat.map)) { top.innerHTML = '<div class="load">Loading the match…</div>'; await loadSquad(A, need); top.innerHTML = '' }
@@ -70,9 +71,9 @@ function end(m) {
 }
 function pause(on) {
   if (!playing) return
-  G.paused = on; keys.clear()
+  G.paused = on; keys.clear(); letGo()
   if (!on) { top.innerHTML = ''; return }
-  top.innerHTML = `<div class="pause"><h2>Paused</h2><button class="btn">Resume</button><button class="btn alt">Sound on or off (M)</button><button class="btn alt">Quit to title</button></div>`
+  top.innerHTML = `<div class="pause"><h2>Paused</h2><button class="btn">Resume</button><button class="btn alt">Sound on or off${PHONE ? '' : ' (M)'}</button><button class="btn alt">Quit to title</button></div>`
   const [r, m, q] = top.querySelectorAll('.btn'); r.onclick = () => pause(false); m.onclick = toggleMute; q.onclick = () => location.reload(); r.focus()
 }
 onPress((c) => {
@@ -81,5 +82,11 @@ onPress((c) => {
   if (c === 'KeyQ' && playing && !document.getElementById('stage').hidden) G.skip = true
 })
 addEventListener('blur', () => pause(true))
+if (PHONE) {
+  // a phone has no Escape key
+  const b = document.createElement('button'); b.id = 'hold'; b.setAttribute('aria-label', 'Pause'); b.innerHTML = '<i></i><i></i>'; b.onclick = () => pause(true); document.body.append(b)
+  document.addEventListener('visibilitychange', () => document.hidden && pause(true))
+}
+watchTurn((upright) => upright && pause(true))
 title()
 if (import.meta.env.DEV) window.__game = { S, camera, A, ball, G, step, keys, mouse, begin, stats, view }

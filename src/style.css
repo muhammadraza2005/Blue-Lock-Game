@@ -130,7 +130,7 @@ kbd { font: 700 13px/1 var(--body); background: var(--ink); color: #fff; padding
 .pause { position: absolute; inset: 0; background: rgba(191, 234, 247, .93); display: grid; place-content: center; gap: 18px; pointer-events: auto; justify-items: center }
 .pause h2 { font: 800 76px/1 var(--display); letter-spacing: -.04em }
 .load { position: absolute; inset: 0; display: grid; place-content: center; background: var(--yellow); font: 800 30px var(--display) }
-@media (max-width: 760px) { .title .fig.b { display: none } .title .fig { opacity: .9; right: -30vw } .line { width: 82vw; left: 50%; top: 78% } .help { display: none } .task { top: 90px; width: 88vw } }
+@media (max-width: 760px) and (min-height: 501px) { .title .fig.b { display: none } .title .fig { opacity: .9; right: -30vw } .line { width: 82vw; left: 50%; top: 78% } .help { display: none } .task { top: 90px; width: 88vw } }
 @media (prefers-reduced-motion: reduce) { .who > div, .cut .art, .who.hot svg, .who.act svg { animation: none } }
 
 /* ---------- mission 1, second version ---------- */
@@ -220,3 +220,39 @@ body:has(.toast) .task { visibility: hidden }
 .beats i { width: 26px; height: 26px; border: 5px solid var(--ink); border-radius: 50%; background: #fff }
 .beats i:last-child { width: 40px; height: 40px; margin-top: -7px; border-color: var(--red) }
 .beats .on { background: var(--yellow) }
+
+/* ---------- phones: only used when the body has the class phone ---------- */
+.phone { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); touch-action: manipulation; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none }
+.phone .help { display: none }
+.phone .mark kbd { display: none }
+.pad { position: absolute; inset: 0; pointer-events: auto; touch-action: none }
+.stick { position: absolute; left: calc(var(--sl) + 92px); bottom: calc(var(--sb) + 14px); width: 120px; height: 120px; margin-left: -60px; border: 4px solid var(--ink); border-radius: 50%; background: rgba(255, 255, 255, .45); display: grid; place-content: center; pointer-events: none }
+.stick.live { margin-top: -60px } .stick.fast { border-color: var(--yellow); box-shadow: 0 0 0 4px var(--ink) }
+.stick i { width: 54px; height: 54px; border-radius: 50%; background: #fff; border: 4px solid var(--ink) }
+.stick.fast i { background: var(--yellow) }
+.keys { position: absolute; right: calc(var(--sr) + 22px); bottom: calc(var(--sb) + 20px); display: flex; gap: 14px; align-items: flex-end; pointer-events: none }
+.key { pointer-events: auto; touch-action: none; width: 92px; height: 92px; padding: 6px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: #fff; border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font: 800 17px/1.05 var(--display) }
+.key.on { background: var(--yellow) } .key.down { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); background: var(--yellow) }
+.key.dead { background: #ece6d4; color: #6b6a63; font-size: 13px }
+.tip { position: absolute; left: calc(var(--sl) + 20px); bottom: calc(var(--sb) + 16px); background: #fff; border: 3px solid var(--ink); padding: 5px 9px; font: 650 13px/1.2 var(--body); pointer-events: none }
+.stick ~ .tip { left: calc(var(--sl) + 164px); max-width: 108px }
+#hold { position: fixed; right: calc(var(--sr) + 12px); top: 10px; width: 46px; height: 42px; display: none; gap: 6px; place-content: center; align-items: center; background: #fff; border: 3px solid var(--ink); z-index: 4 }
+#hold i { width: 6px; height: 18px; background: var(--ink) }
+.phone:has(#hud:not([hidden])):has(#stage[hidden]):not(:has(.pause)) #hold { display: flex }
+.phone .score { left: calc(var(--sl) + 12px); top: 10px; border-width: 3px; font-size: 17px } .phone .score span { padding: 7px 8px; gap: 6px } .phone .score .n { min-width: 58px } .phone .score i { width: 10px; height: 16px; border-width: 2px } .phone .score .min { font-size: 13px; border-left-width: 3px }
+.phone .task { top: 10px; left: calc(50% + 62px); max-width: calc(100vw - 350px); border-width: 3px; padding: 8px 13px; font-size: 16px }
+.phone .stam { width: 150px; height: 12px; bottom: calc(var(--sb) + 14px); left: 52% }
+.phone #barks { right: calc(var(--sr) + 12px); bottom: auto; top: 72px } .phone .bark .face { width: 66px; height: 68px; border-width: 3px } .phone .bark p { font-size: 15px; padding: 7px 10px; border-width: 3px; max-width: 190px }
+.phone .toast { font-size: 48px } .phone .toast small { font-size: 15px; padding: 6px 10px; border-width: 3px; margin-top: 10px }
+.phone .call { font-size: 42px } .phone .call.soft { font-size: 30px } .phone .mark { font-size: 14px; padding: 5px 8px } .phone .mark.warn { font-size: 20px; padding: 5px 12px }
+.phone .voice { max-width: 190px } .phone .beats { bottom: 22% }
+.phone .nextkey { right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 12px); font-size: 13px; padding: 5px 10px } .phone .skip { right: calc(var(--sr) + 14px); top: 12px; font-size: 13px; padding: 9px 12px }
+.phone .line .tx { font-size: clamp(17px, 2.35vw, 24px); padding: 13px 17px 15px; border-width: 4px } .phone .line .nm { font-size: 14px } .phone .line.shout .tx { font-size: clamp(25px, 3.7vw, 38px); padding: 24px 32px 27px }
+.phone .title .copy { left: calc(var(--sl) + 24px); bottom: 14px } .phone .title h1 { font-size: 54px } .phone .title p { font-size: 14px; margin: 10px 0; padding: 4px 10px } .phone .btn { font-size: 17px; padding: 12px 18px; box-shadow: 0 4px 0 var(--ink) } .phone .row { gap: 10px } .phone .opt { font-size: 13px; padding: 6px 10px }
+.phone .missions { max-height: calc(100vh - 212px); margin-bottom: 10px; gap: 8px; overscroll-behavior: contain } .phone .pick { border-width: 3px } .phone .pick > button { padding: 7px 14px 7px 7px; font-size: 16px; gap: 10px } .phone .pick > button b { width: 32px; height: 32px; font-size: 17px } .phone .pick small { font-size: 12px }
+.phone .end .in { padding-left: calc(var(--sl) + 24px) } .phone .wake p { font-size: 16px; margin-top: 14px; max-width: 24em } .phone .wake h2 { font-size: 15vw } .phone .pause { gap: 10px } .phone .pause h2 { font-size: 42px }
+#turn { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 28px; text-align: center; background: var(--yellow) }
+#turn h2 { font: 800 32px/1.05 var(--display); letter-spacing: -.03em } #turn p { max-width: 20em; font-weight: 600 }
+#turn .ph { transform-origin: 60px 60px; animation: turn 2.4s ease-in-out infinite } @keyframes turn { 0%, 25% { transform: none } 60%, 100% { transform: rotate(-90deg) } }
+@media (prefers-reduced-motion: reduce) { #turn .ph { animation: none; transform: rotate(-90deg) } }
+.phone .task { z-index: 2 }

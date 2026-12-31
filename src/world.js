@@ -6,6 +6,8 @@ import { drawFlag, FLAGS } from './flags.js'
 import { buildRoof, buildTown } from './roof.js'
 import { buildDam, DAM_SEATS } from './dam.js'
 import { buildShipyard, YARD_SEATS } from './shipyard.js'
+import { buildYard, YARD_CROWD } from './yard.js'
+import { setRain, setFog } from './weather.js'
 import { buildFlat, FLAT_SEATS, setTide, wade } from './flat.js'
 
 export const PITCH = { hw: 13, hl: 22, goalHW: 2.5, goalH: 2.3 }
@@ -15,7 +17,7 @@ const seaVert = `varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position
 
 const tint = { sun: { value: 0 }, night: { value: 0 } }
 let hemi, sun
-/** 'day', 'gold' (late afternoon), 'sunset' or 'night' (always warm: lamps under an amber sky) */
+/** 'day', 'gold' (late afternoon), 'sunset', 'rain' or 'night' (always warm: lamps under an amber sky) */
 export function setLight(m) {
   const s = m === 'sunset', g = m === 'gold'
   tint.sun.value = s ? 1 : g ? 0.5 : 0
@@ -23,6 +25,7 @@ export function setLight(m) {
   hemi.color.set(s ? '#ffd9c2' : '#ffffff'); hemi.groundColor.set(s ? '#8a7fb0' : '#a9d6e6'); hemi.intensity = s ? 1.35 : 1.7
   const n = m === 'night'; tint.night.value = n ? 1 : 0
   if (n) { sun.color.set('#ffd08a'); sun.position.set(-12, 30, 10); sun.intensity = 1.9; hemi.color.set('#ffe6bd'); hemi.groundColor.set('#c98f55'); hemi.intensity = 1.55 }
+  if (m === 'rain') { sun.color.set('#ffe9bd'); sun.intensity = 1.1; hemi.color.set('#fff3d6'); hemi.groundColor.set('#d9c08a'); hemi.intensity = 2.1 }
   if (g) { sun.color.set('#ffdc9a'); hemi.color.set('#fff4d8'); hemi.groundColor.set('#e8c48a') }
 }
 
@@ -39,13 +42,15 @@ const LATER = {
   shipyard: { build: () => { buildShipyard(); crowd(YARD_SEATS, ['#ff9b3d', '#5a5552', '#ffe0a8', '#c4573a', '#ffd21f', '#8a5a34']) }, light: 'night' },
   // closed: the open sea and islands are hidden because the place brings its own
   flat: { build: () => { buildFlat(); crowd(FLAT_SEATS, ['#6a58a8', '#ffe7a0', '#fff6e2', '#ffd21f', '#e8352b', '#b9a7e0']) }, light: 'gold', closed: true, enter: () => { setTide(-34); view.wade = wade } },
+  // fog: [colour, where it starts, where it hides everything]. It also hides the sky
+  yard: { build: () => { buildYard(); crowd(YARD_CROWD, ['#ffd21f', '#fff6dc', '#ff9b3d', '#c4573a', '#e8352b', '#c9b07a']) }, light: 'rain', closed: true, rain: 1, fog: ['#f3dfae', 34, 130] },
 }
 /** 'ferry', 'roof', 'dam' or one of LATER. On the roof everything that should stay level is tilted against the pitch. */
 export function setPlace(name) {
   const late = LATER[name]; if (late && !group[name]) gather(name, late.build)
   for (const k in LATER) if (group[k]) group[k].visible = k === name
   const roof = name === 'roof', a = roof ? 0.13 : 0
-  view.wade = null; late?.enter?.()
+  view.wade = null; late?.enter?.(); setRain(late?.rain || 0); setFog(late?.fog); group.sky.visible = !late?.fog
   view.slope = a; view.place = name; sea.ferry.value = name === 'ferry' ? 1 : 0
   group.ferry.visible = name === 'ferry'; group.roof.visible = group.town.visible = roof; group.dam.visible = name === 'dam'
   group.env.visible = name !== 'dam' && !late?.closed

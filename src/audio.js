@@ -64,6 +64,7 @@ export const sfx = {
   fail() { tone(260, { d: 0.5, type: 'sawtooth', v: 0.14, to: 85 }) },
   heart() { tone(62, { d: 0.16, to: 42, v: 0.8 }); tone(56, { t: 0.19, d: 0.18, to: 38, v: 0.6 }) },
   roar(v = 1) { noise({ d: 2.4, f: 850, q: 0.5, v: 0.55 * v, a: 0.18 }); noise({ d: 2, f: 1700, q: 0.7, v: 0.26 * v, a: 0.28 }) },
+  rain(v = 1) { noise({ d: 2.6, f: 1900, q: 0.3, v: 0.09 * v, a: 0.7 }) },
   horn() { for (const f of [110, 138.6, 165]) tone(f, { d: 1.9, type: 'sawtooth', v: 0.13, a: 0.09 }) },
 }
 

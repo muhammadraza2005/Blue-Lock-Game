@@ -125,7 +125,7 @@ export async function touch({ from, curl = 0, echoes = [], time = 1.5, need = 0.
       if (over) return; over = true
       offU(); offK()
       const heard = grade === 'miss' && err < 0 && fakes.some((f) => Math.abs(t - f.T) < 0.2)
-      fakes.forEach((f) => f.n.remove())
+      fakes.forEach((f) => f.n.remove()); dots?.remove()
       const good = grade !== 'miss'
       if (good) {
         ball.place(foot.x, 0.115, foot.z); leg.up()

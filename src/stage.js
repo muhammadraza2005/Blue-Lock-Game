@@ -39,7 +39,8 @@ function plate(name, hide = []) {
   camera.position.set(...p); camera.lookAt(new THREE.Vector3(...l)); camera.fov = 46; camera.updateProjectionMatrix(); camera.updateMatrixWorld()
   const near = Object.values(actors).filter((a) => a.root.visible && a.pos.distanceTo(camera.position) < 5); near.forEach((a) => a.show(false))
   Object.values(actors).forEach((a) => a.update(0))
-  renderer.render(scene, camera)
+  const mark = view.arrow?.visible; if (mark) view.arrow.visible = false // the marker over the ball belongs to the game, not the picture
+  renderer.render(scene, camera); if (mark) view.arrow.visible = true
   const c = document.createElement('canvas'); c.className = 'plate'; c.width = 960; c.height = Math.round(960 * innerHeight / innerWidth)
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(renderer.domElement, 0, 0, c.width, c.height); warmCanvas(x, c.width, c.height)
   gone.forEach((i) => actors[i].show(true)); near.forEach((a) => a.show(true))

@@ -130,7 +130,7 @@ export class Ball {
     const flat = (geo, col, o) => { geo.rotateX(-Math.PI / 2); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthWrite: false })); m.position.y = 0.02; into.add(m); return m }
     this.shadow = flat(new THREE.CircleGeometry(0.17, 18), '#0b3f4a', 0.45)
     this.ring = flat(new THREE.RingGeometry(0.34, 0.44, 28), '#ffd21f', 0.95); this.ring.visible = false
-    this.arrow = mesh(new THREE.ConeGeometry(0.17, 0.3, 4), '#ffd21f', { outline: 0.016, cast: false }); this.arrow.rotation.x = Math.PI; into.add(this.arrow); this.arrow.visible = false
+    this.arrow = mesh(new THREE.ConeGeometry(0.17, 0.3, 4), '#ffd21f', { outline: 0.016, cast: false }); this.arrow.rotation.x = Math.PI; into.add(this.arrow); this.arrow.visible = false; if (into === scene) view.arrow = this.arrow
     this.mark = true
     onUpdate((dt) => this.update(dt))
   }

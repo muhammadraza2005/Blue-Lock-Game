@@ -14,6 +14,8 @@ An original football anime game for the browser. Jun Akerai spent nine years as 
 
 **Mission 6: The School Yard** is played in heavy rain, against Iwasaki again. Sora gets hurt, and Jun has to put the gloves on. Move the mouse to move your hands.
 
+**Mission 7: The Breakwater** is played in thick fog. Pick a voice you can trust, listen for a second pair of feet, and take the ball down by its sound alone.
+
 The full story is ten missions. Read the script in [docs/SCRIPT.md](docs/SCRIPT.md) (it contains spoilers).
 
 ## Run it
@@ -57,6 +59,8 @@ In a production build (`npm run build`, then `npm run preview`) the missions ope
 - `src/flat.js`: the sand between two islands, and the tide
 - `src/yard.js`, `src/weather.js`: the school yard, rain and fog
 - `src/keeper.js`: goalkeeping in first person
+- `src/breakwater.js`: the breakwater in the fog
+- `src/fogplay.js`: choosing a voice, and blocking a shot on the line
 - `src/pitch.js`: the painted pitch, kerbs and signs shared by later places
 - `src/moves.js`: what Jun learns from mission 4 on, mostly without the ball
 - `src/world.js`, `src/toon.js`: the cel-shaded ferry (Three.js)

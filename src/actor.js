@@ -1,6 +1,6 @@
 // Players on the pitch: hand-drawn 2D frames standing in the 3D world, always facing the camera.
 import * as THREE from 'three'
-import { scene, camera, onUpdate, damp } from './engine.js'
+import { scene, camera, onUpdate, damp, view } from './engine.js'
 import { mesh, toon, canvasTex } from './toon.js'
 import { figure, runPose } from './portraits.js'
 
@@ -47,7 +47,7 @@ export class Actor {
     onUpdate((dt) => this.update(dt))
   }
   async load() {
-    const keeper = this.id === 'gou' || this.id === 'sora'
+    const keeper = ['gou', 'sora', 'wataru'].includes(this.id)
     await Promise.all([...FRAMES, ...(keeper ? KEEPER : [])].map(async ([k, mood, pose, back, o]) => { this.tex[k] = await load(figure(this.id, mood, pose, { back: !!back, ...o, attrs: 'width="380" height="600"' })) }))
     this.mat.map = this.tex.idle; this.mat.needsUpdate = true
   }
@@ -89,12 +89,13 @@ export class Actor {
     if (this.pose === 'dive') { key = 'dive'; tilt = -this.dive * 1.2; y = 0.35 }
     this.tilt = damp(this.tilt, tilt, this.pose === 'dive' || this.pose === 'slide' ? 24 : 12, dt)
     const t = this.tex[key]; if (t && this.mat.map !== t) this.mat.map = t
-    this.card.rotation.set(0, yaw, this.tilt, 'YXZ'); this.card.position.y = y; this.card.scale.set(flip, sq, 1)
+    this.card.rotation.set(0, yaw, this.tilt - view.slope * Math.cos(yaw), 'YXZ') // people stand upright even when the pitch does not
+    this.card.position.y = y; this.card.scale.set(flip, sq, 1)
   }
 }
 
 export async function buildCast() {
-  const H = { jun: 1.77, oda: 1.6, minato: 1.92, hayate: 1.7, sora: 1.62, toma: 1.88, kuroda: 1.92, reiji: 1.82, shun: 1.76, gou: 2.04 }
+  const H = { jun: 1.77, oda: 1.6, minato: 1.92, hayate: 1.7, sora: 1.62, toma: 1.88, kuroda: 1.92, reiji: 1.82, shun: 1.76, gou: 2.04, wataru: 1.84, genta: 1.8, masa: 1.9, kei: 1.78, ryo: 1.72 }
   const cast = Object.fromEntries(Object.entries(H).map(([id, h]) => [id, new Actor(id, h)]))
   await Promise.all(Object.values(cast).map((a) => a.load()))
   return cast
@@ -102,6 +103,7 @@ export async function buildCast() {
 
 // ---------- ball ----------
 const G9 = 9.8, R0 = 0.115
+const pull = () => view.slope * G9 * 1.7 // sideways pull of a tilted pitch, a little stronger than real so it reads
 /** Real ball flight: gravity, spin that bends the path, bounce, rolling friction, rails, posts and nets. */
 export class Ball {
   constructor(into = scene) {
@@ -134,7 +136,7 @@ export class Ball {
     const d = to.clone().sub(this.pos), flat = Math.hypot(d.x, d.z) || 1
     // spin pushes sideways (perpendicular to the line), so aim off by the same amount
     const sx = -d.z / flat, sz = d.x / flat; this.side = new THREE.Vector3(sx * curl, 0, sz * curl)
-    this.vel.set(d.x / T - this.side.x * T / 2, d.y / T + G9 * T / 2, d.z / T - this.side.z * T / 2)
+    this.vel.set(d.x / T - this.side.x * T / 2 + pull() * T / 2, d.y / T + G9 * T / 2, d.z / T - this.side.z * T / 2)
     const land = (this.vel.y + Math.sqrt(Math.max(0, this.vel.y ** 2 + 2 * G9 * Math.max(0, this.pos.y - R0)))) / G9
     this.ring.position.set(to.x, 0.02, to.z); this.ringOn = T > 0.5 && to.y < 0.8 && land > 0.4
     return new Promise((res) => { this.flight = { t: 0, T, to: to.clone(), res } })
@@ -154,13 +156,13 @@ export class Ball {
       P.x = damp(P.x, a.pos.x + Math.sin(h) * d - Math.cos(h) * 0.1, 17, dt); P.z = damp(P.z, a.pos.z + Math.cos(h) * d + Math.sin(h) * 0.1, 17, dt); P.y = damp(P.y, R0, 16, dt)
     } else if (this.flight?.roll) {
       const f = this.flight; f.t += dt; const k = Math.min(f.t / f.T, 1), e = 1 - (1 - k) ** 1.35 // slows with friction
-      P.lerpVectors(f.from, f.to, e); P.y = R0 + Math.abs(Math.sin(k * 9)) * 0.05 * (1 - k)
+      P.lerpVectors(f.from, f.to, e); P.x += pull() * f.T * f.T * k * (1 - k) * 0.9; P.y = R0 + Math.abs(Math.sin(k * 9)) * 0.05 * (1 - k)
       if (k >= 1) { V.copy(f.to).sub(f.from).multiplyScalar(0.5 / f.T); this.live = true; this.end() }
     } else if (this.live) {
       let left = dt
       const f = this.flight
       if (f && f.t + dt >= f.T) left = f.T - f.t
-      const adv = (h) => { V.y -= G9 * h; if (this.side && this.curl) V.addScaledVector(this.side, h); P.addScaledVector(V, h); P.y += G9 * h * h / 2 }
+      const adv = (h) => { V.y -= G9 * h; V.x -= pull() * h; if (this.side && this.curl) V.addScaledVector(this.side, h); P.addScaledVector(V, h); P.y += G9 * h * h / 2; P.x += pull() * h * h / 2 }
       adv(left)
       if (f) { f.t += left; if (f.t >= f.T - 1e-6) { P.copy(f.to); this.end(); this.side = null; this.ringOn = false } }
       this.collide(dt)

@@ -1,8 +1,9 @@
 // The car deck of the ferry "Second Wind": pitch, ship, sea, sky and crowd.
 import * as THREE from 'three'
-import { scene, onUpdate, G } from './engine.js'
+import { scene, onUpdate, G, camera, view } from './engine.js'
 import { mesh, toon, canvasTex } from './toon.js'
 import { drawFlag, FLAGS } from './flags.js'
+import { buildRoof, buildTown } from './roof.js'
 
 export const PITCH = { hw: 13, hl: 22, goalHW: 2.5, goalH: 2.3 }
 const box = (x, y, z) => new THREE.BoxGeometry(x, y, z)
@@ -11,12 +12,31 @@ const seaVert = `varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position
 
 const tint = { sun: { value: 0 } }
 let hemi, sun
-/** 'day' or 'sunset' */
+/** 'day', 'gold' (late afternoon) or 'sunset' */
 export function setLight(m) {
-  const s = m === 'sunset'
-  tint.sun.value = s ? 1 : 0
+  const s = m === 'sunset', g = m === 'gold'
+  tint.sun.value = s ? 1 : g ? 0.5 : 0
   sun.color.set(s ? '#ffb070' : '#fff3d6'); sun.position.set(s ? -34 : -18, s ? 13 : 34, 14); sun.intensity = s ? 2.6 : 2.3
   hemi.color.set(s ? '#ffd9c2' : '#ffffff'); hemi.groundColor.set(s ? '#8a7fb0' : '#a9d6e6'); hemi.intensity = s ? 1.35 : 1.7
+  if (g) { sun.color.set('#ffdc9a'); hemi.color.set('#fff4d8'); hemi.groundColor.set('#e8c48a') }
+}
+
+// ---------- places ----------
+const group = {}
+/** Collect everything a builder adds to the scene, so a whole place can be shown, hidden or tilted at once. */
+function gather(name, fn) {
+  const had = new Set(scene.children); fn()
+  const g = new THREE.Group(); for (const c of [...scene.children]) if (!had.has(c)) g.add(c)
+  scene.add(g); group[name] = g
+}
+/** 'ferry' or 'roof'. On the roof everything that should stay level is tilted against the pitch. */
+export function setPlace(name) {
+  const roof = name === 'roof', a = roof ? 0.13 : 0
+  view.slope = a; view.place = name; sea.ferry.value = roof ? 0 : 1
+  group.ferry.visible = !roof; group.roof.visible = group.town.visible = roof
+  group.env.rotation.z = group.town.rotation.z = -a
+  camera.up.set(Math.sin(a), Math.cos(a), 0)
+  setLight(roof ? 'gold' : 'day')
 }
 export function buildWorld() {
   scene.background = new THREE.Color('#bfeaf7')
@@ -30,7 +50,14 @@ export function buildWorld() {
   sun.shadow.normalBias = 0.03
   scene.add(sun)
 
-  sky(); sea(); islands(); deck(); goals(); ship(); flagsLine(); crowd(); gulls()
+  const stand = Array.from({ length: 34 }, (_, i) => [-13 + i * 0.79, 4.65, -28.2 - (i % 2) * 0.7])
+  const sides = [-1, 1].flatMap((s) => Array.from({ length: 16 }, (_, i) => [s * (13.95 + (i % 3) * 0.1), 0, -9.8 + (i % 8) * 0.55 + (i > 7 ? 15.4 : 0)]))
+  gather('env', () => { sky(); sea(); islands() })
+  goals(); gulls()
+  gather('ferry', () => { deck(); ship(); flagsLine(); crowd([...stand, ...sides.map(([x, y, z], i) => [x, y, i % 16 > 7 ? z + 3.4 : z])], ['#ffd21f', '#e8352b', '#ffffff', '#1c5fd1', '#ff9d5c', '#ffd21f', '#7ed3c0']) })
+  gather('roof', () => { buildRoof(); crowd(sides, ['#2f9e5b', '#fff6dc', '#ffd21f', '#e8352b', '#8fd19e']) })
+  gather('town', () => { buildTown(); crowd(stand, ['#2f9e5b', '#fff6dc', '#2f9e5b', '#ffd21f', '#8fd19e', '#ff9d5c']) })
+  setPlace('ferry')
 }
 
 function sky() {
@@ -58,11 +85,12 @@ function sky() {
   onUpdate((dt) => { u.t.value += dt })
 }
 
+sea.ferry = { value: 1 }
 function sea() {
-  const u = { t: { value: 0 }, s: tint.sun }
+  const u = { t: { value: 0 }, s: tint.sun, f: sea.ferry }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), new THREE.ShaderMaterial({
     uniforms: u, vertexShader: seaVert,
-    fragmentShader: `varying vec3 w; uniform float t; uniform float s;
+    fragmentShader: `varying vec3 w; uniform float t; uniform float s; uniform float f;
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5); }
       float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       void main(){
@@ -74,7 +102,7 @@ function sea() {
         c=mix(c,vec3(1.),foam*(1.-smoothstep(60.,220.,d)));
         float side=abs(w.x)-18.5; float wake=step(side+n(vec2(w.z*.25-t*3.,w.x*.4))*4.,3.2)*step(0.,side)*step(-60.,w.z);
         float st=step(28.,w.z)*step(abs(w.x),16.+(w.z-28.)*.12)*step(.42,n(vec2(w.x*.35,w.z*.10-t*1.9)));
-        c=mix(c,vec3(.93,1.,1.),max(wake,st*(1.-smoothstep(60.,260.,w.z))));
+        c=mix(c,vec3(.93,1.,1.),f*max(wake,st*(1.-smoothstep(60.,260.,w.z))));
         c=mix(c,c*vec3(1.25,.72,.72)+vec3(.12,.05,0.),s); c=mix(c,mix(vec3(.80,.945,.975),vec3(1.,.72,.45),s),smoothstep(140.,620.,d));
         gl_FragColor=vec4(c,1.); }`,
   }))
@@ -241,10 +269,8 @@ function flagsLine() {
 
 let bounce = 0
 export const cheer = (v = 1) => { bounce = v }
-function crowd() {
-  const spots = []
-  for (let i = 0; i < 34; i++) spots.push([-13 + i * 0.79, 4.65, -28.2 - (i % 2) * 0.7])
-  for (const s of [-1, 1]) for (let i = 0; i < 16; i++) spots.push([s * (13.95 + (i % 3) * 0.1), 0, -9.8 + (i % 8) * 0.55 + (i > 7 ? 18.8 : 0)])
+onUpdate((dt) => { bounce = Math.max(0.12, bounce - dt * 0.3) })
+function crowd(spots, shirts) {
   const n = spots.length
   const body = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.23, 0.75, 4, 8), toon('#ffffff', {}), n)
   const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8), toon('#ffffff', {}), n)
@@ -252,13 +278,13 @@ function crowd() {
   const C = new THREE.Color(), M = new THREE.Matrix4()
   const pick = (a, i) => C.set(a[(i * 7 + (i >> 2)) % a.length])
   spots.forEach((_, i) => {
-    body.setColorAt(i, pick(['#ffd21f', '#e8352b', '#ffffff', '#1c5fd1', '#ff9d5c', '#ffd21f', '#7ed3c0'], i))
+    body.setColorAt(i, pick(shirts, i))
     head.setColorAt(i, pick(['#f0c49b', '#f8d3b0', '#eebb8f', '#f6d5b5'], i))
     hair.setColorAt(i, pick(['#2a2430', '#4a3328', '#1d2333', '#6b4a35', '#e8352b'], i))
   })
   for (const m of [body, head, hair]) { m.frustumCulled = false; scene.add(m) }
-  onUpdate((dt) => {
-    bounce = Math.max(0.12, bounce - dt * 0.3)
+  onUpdate(() => {
+    if (!body.parent.visible) return
     spots.forEach(([x, y, z], i) => {
       const j = Math.max(0, Math.sin(G.time * (6 + (i % 5) * 0.7) + i * 1.7)) * 0.42 * bounce
       M.makeTranslation(x, y + 0.72 + j, z); body.setMatrixAt(i, M)

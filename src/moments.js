@@ -5,7 +5,7 @@ import { bust, CAST } from './portraits.js'
 import { GLOVE } from './art.js'
 import { speedLines } from './stage.js'
 import { sfx } from './audio.js'
-import { cheer, hitNet } from './world.js'
+import { cheer, hitNet, setPlace } from './world.js'
 
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v))
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
@@ -18,11 +18,21 @@ export const setActors = (a, b) => {
 }
 export const stats = { retries: 0, best: null, dead: 0, shot: 0 }
 
+// ---------- who is playing, and where ----------
+const KAMOME = ['jun', 'oda', 'minato', 'hayate', 'sora']
+export const rival = { code: 'TET', color: '#c9202b', keeper: 'gou', squad: ['toma', 'kuroda', 'reiji', 'shun', 'gou'], place: 'ferry' }
+export function setMatch(o) {
+  Object.assign(rival, o); setPlace(rival.place)
+  for (const [id, a] of Object.entries(A)) { a.show(KAMOME.includes(id) || rival.squad.includes(id)); a.pose = null }
+}
+/** On a tilted pitch, running uphill (+x) is slower and downhill is faster. */
+const hill = (x) => 1 - x * view.slope * 1.5
+
 // ---------- HUD ----------
 export const score = { g: 0, i: 0, min: 0 }
 function base(task, help) {
   hud.hidden = false
-  hud.innerHTML = `<div class="score"><span><i style="background:#ffd21f"></i>KAM</span><span class="n">${score.g} – ${score.i}</span><span>TET<i style="background:#c9202b"></i></span><span class="min">${score.min}'</span></div>
+  hud.innerHTML = `<div class="score"><span><i style="background:#ffd21f"></i>KAM</span><span class="n">${score.g} – ${score.i}</span><span>${rival.code}<i style="background:${rival.color}"></i></span><span class="min">${score.min}'</span></div>
   <div class="task">${task}</div><div class="help">${help.map(([k, t]) => `<div data-k="${k}"><kbd>${k}</kbd>${t}</div>`).join('')}</div>`
 }
 const add = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; hud.append(d); return d }
@@ -61,7 +71,7 @@ onUpdate((dt, real) => {
   const s = G.calm ? 0 : cam.shake
   camera.position.copy(cam.p).add(V((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, 0))
   camera.lookAt(cam.l)
-  camera.rotateZ(G.calm ? 0 : Math.sin(G.time * 0.7) * 0.007) // the ferry never quite sits still
+  camera.rotateZ(G.calm || view.slope ? 0 : Math.sin(G.time * 0.7) * 0.007) // the ferry never quite sits still
   if (Math.abs(camera.fov - cam.fov) > 0.01) { camera.fov = cam.fov; camera.updateProjectionMatrix() }
 })
 export function orbit() {
@@ -83,7 +93,7 @@ function boot() {
 
 // ---------- 1. first touch ----------
 /** Ball flies to Jun. Press Space as the ring meets the circle. need: seconds of allowed error. */
-export async function touch({ from, time = 1.5, need = 0.2, perfect = 0.075, slow = 1, task, awakened = false, chasers = [] }) {
+export async function touch({ from, curl = 0, time = 1.5, need = 0.2, perfect = 0.075, slow = 1, task, awakened = false, chasers = [] }) {
   base(task, [['Space', 'First touch']])
   const J = A.jun; J.show(false); J.stop()
   ball.place(from.x, from.y, from.z); ball.color('#ffffff')
@@ -96,7 +106,7 @@ export async function touch({ from, time = 1.5, need = 0.2, perfect = 0.075, slo
   if (awakened) lines({ color: 'rgba(255,255,255,.95)', n: 70, inner: 0.36, y: 0.55 })
   await wait(0.45, true)
   sfx.kick(); G.scale = slow
-  ball.kick(foot, time)
+  ball.kick(foot, time, { curl })
   return new Promise((res) => {
     let t = 0, over = false
     const end = async (grade, err) => {
@@ -166,7 +176,7 @@ export function run({ defenders, task, help, canShoot = true, mate = null, range
       if (moving) { mv.normalize().applyAxisAngle(V(0, 1, 0), yaw); dir.lerp(mv, 1 - Math.exp(-14 * dt)).normalize() }
       const spr = keys.has('ShiftLeft') && moving && stam > 0.02
       stam = THREE.MathUtils.clamp(stam + (spr ? -0.4 : 0.2) * dt, 0, 1); st.style.transform = `scaleX(${stam})`
-      const sp = dash > 0 ? 13 : moving ? (spr ? 7.9 : 5.9) : 0
+      const sp = dash > 0 ? 13 : moving ? (spr ? 7.9 : 5.9) * hill(dir.x) : 0
       if (sp) J.vel.lerp((dash > 0 ? dir : dir.clone()).clone().multiplyScalar(sp), 1 - Math.exp(-13 * dt)); else J.vel.multiplyScalar(Math.exp(-9 * dt))
       J.pos.x = THREE.MathUtils.clamp(J.pos.x, -12.6, 12.6); J.pos.z = THREE.MathUtils.clamp(J.pos.z, -17.5, 21)
       if (sp > 7 && !lineOpt) lines({ color: 'rgba(255,255,255,.8)', n: 46, inner: 0.46 }); if (sp <= 7 && lineOpt) lines(null)
@@ -193,7 +203,7 @@ export function run({ defenders, task, help, canShoot = true, mate = null, range
       if (over) return
       const near = canShoot && J.pos.z < range
       hud.querySelector('[data-k="Hold F"]')?.classList.toggle('on', near)
-      A.gou.pos.x = damp(A.gou.pos.x, J.pos.x * 0.14, 3, dt); A.gou.face(J.pos)
+      const K = A[rival.keeper]; K.pos.x = damp(K.pos.x, J.pos.x * 0.14, 3, dt); K.face(J.pos)
       if (mate) {
         const a = mate.a, line = a.pos.clone().sub(J.pos), L = line.length(); line.normalize()
         open = L < 17 && J.pos.z < mate.after && D.every((d) => { const r = d.a.pos.clone().sub(J.pos), al = r.dot(line); return al < 0 || al > L || r.addScaledVector(line, -al).length() > 1.15 })
@@ -303,7 +313,7 @@ export async function attack({ task, script, gap = 2.1 }) {
     else {
       if (J.pose === 'slide') J.pose = null
       const mv = V(ix, 0, iz)
-      if (mv.lengthSq() && !over) { mv.normalize().applyAxisAngle(V(0, 1, 0), yaw).multiplyScalar(keys.has('ShiftLeft') ? 7.9 : 6); J.vel.lerp(mv, 1 - Math.exp(-12 * dt)) } else J.vel.multiplyScalar(Math.exp(-7 * dt))
+      if (mv.lengthSq() && !over) { mv.normalize().applyAxisAngle(V(0, 1, 0), yaw); mv.multiplyScalar((keys.has('ShiftLeft') ? 7.9 : 6) * hill(mv.x)); J.vel.lerp(mv, 1 - Math.exp(-12 * dt)) } else J.vel.multiplyScalar(Math.exp(-7 * dt))
     }
     J.pos.x = clampN(J.pos.x, -12.6, 12.6); J.pos.z = clampN(J.pos.z, -20, 20)
     // whoever has the ball stays one step ahead
@@ -336,7 +346,7 @@ export async function attack({ task, script, gap = 2.1 }) {
       await ball.kick(V(x, y, 22), T, { curl: -Math.sign(x) * 5 })
       score.i++; popScore(); sfx.roar(0.7); cheer(1.6); cam.shake = 0.35
       await wait(0.6, true); G.scale = 1; a.act('cheer'); hud.querySelector('.task').textContent = `${CAST[a.id].name} scores`
-      for (const [i, m] of ['shun', 'reiji', 'kuroda'].entries()) if (A[m] !== a) A[m].run(a.pos.x + (i - 1) * 1.1, a.pos.z - 1.1 - (i % 2) * 0.5, 6)
+      for (const [i, m] of rival.squad.filter((x) => x !== rival.keeper && x !== a.id).slice(0, 3).entries()) if (A[m] !== a) A[m].run(a.pos.x + (i - 1) * 1.1, a.pos.z - 1.1 - (i % 2) * 0.5, 6)
       await wait(2.1, true)
     },
     slow: (v) => { G.scale = v }, wait, bark,
@@ -357,18 +367,24 @@ export async function odaHitsPost() {
 }
 
 /** Live celebration after Jun's goal: the camera comes round to see him. */
-export async function celebrate() {
+export async function celebrate(hold = 3.1) {
   const J = A.jun; clearHud(); base('Kamome score', []); J.show(true); J.place(J.pos.x, J.pos.z, Math.PI); J.act('cheer')
   mode = (dt, real) => { cam.p.lerp(V(J.pos.x + 1.6, 1.5, J.pos.z - 4.6), 1 - Math.exp(-3 * real)); cam.l.lerp(V(J.pos.x, 1.15, J.pos.z), 1 - Math.exp(-6 * real)); cam.fov = damp(cam.fov, 44, 4, real) }
   cam.p.set(J.pos.x + 5, 2.6, J.pos.z - 6)
   for (const [i, m] of ['oda', 'hayate', 'minato'].entries()) { A[m].place(J.pos.x + (i - 1) * 3.4, J.pos.z + 8 + i); A[m].go(J.pos.x + [1.1, -1.1, -0.3][i], J.pos.z + [0.5, 0.6, 1.3][i], 7.5).then(() => A[m].stop().act('cheer')) }
-  cheer(3); sfx.roar(1); await wait(3.1, true)
+  cheer(3); sfx.roar(1); await wait(hold, true)
 }
 
 // ---------- flashback: the penalty ----------
 let S
 export const setSchool = (s) => { S = s }
 /** First person in goal. Follow the ball with the gloves. */
+/** A moment nobody controls, watched live. dz: which side of the ball the camera stands on. */
+export async function watch({ task, dz = 8, h = 3.4, script }) {
+  A.jun.show(true); fp.innerHTML = ''; clearHud(); base(task, []); follow(dz, h); G.scale = 1; ball.color('#ff5a4a')
+  await script(); G.scale = 1
+}
+
 export async function penalty() {
   view.scene = S.scene; view.hidden = false; clearHud(); G.scale = 1
   hud.hidden = false; hud.innerHTML = '<div class="task">Move the mouse. Put your gloves behind the ball</div>'

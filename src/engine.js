@@ -9,7 +9,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75))
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 export const scene = new THREE.Scene()
-export const view = { scene, hidden: false }
+// slope: how far the current pitch is tilted, in radians. Its high side is +x
+export const view = { scene, hidden: false, slope: 0 }
 export const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 900)
 scene.add(camera)
 

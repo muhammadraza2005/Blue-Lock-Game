@@ -6,7 +6,8 @@ import { watchTurn, fullScreen, letGo } from './touch.js'
 import { buildWorld } from './world.js'
 import { buildCast, loadSquad, Ball } from './actor.js'
 import { figure } from './portraits.js'
-import { initAudio, music, sfx, toggleMute } from './audio.js'
+import { initAudio, music, sfx, toggleMute, freeze } from './audio.js'
+import { loadVoices } from './voice.js'
 import { orbit, stats, setActors, setSchool, setMatch } from './moments.js'
 import { setExtras } from './stage.js'
 import { buildSchool } from './school.js'
@@ -52,7 +53,8 @@ async function begin(m, from = 0) {
   fullScreen(); initAudio(); sfx.horn(); top.innerHTML = ''; playing = true
   document.activeElement?.blur()
   const T = MISSIONS[m].team, need = [...T.squad, ...(T.extras || [])]
-  if (need.some((id) => !A[id].mat.map)) { top.innerHTML = '<div class="load">Loading the match…</div>'; await loadSquad(A, need); top.innerHTML = '' }
+  top.innerHTML = '<div class="load">Loading the match…</div>'
+  await Promise.all([loadVoices(m), need.some((id) => !A[id].mat.map) && loadSquad(A, need)]); top.innerHTML = ''
   Object.assign(stats, { retries: 0, best: null, dead: 0, shot: 0, calls: 0, pulls: 0, saves: 0, lines: 0 })
   await MISSIONS[m].play(A, ball, from, (part) => reached(m, part))
   finished(m); end(m)
@@ -71,7 +73,7 @@ function end(m) {
 }
 function pause(on) {
   if (!playing) return
-  G.paused = on; keys.clear(); letGo()
+  G.paused = on; keys.clear(); letGo(); freeze(on)
   if (!on) { top.innerHTML = ''; return }
   top.innerHTML = `<div class="pause"><h2>Paused</h2><button class="btn">Resume</button><button class="btn alt">Sound on or off${PHONE ? '' : ' (M)'}</button><button class="btn alt">Quit to title</button></div>`
   const [r, m, q] = top.querySelectorAll('.btn'); r.onclick = () => pause(false); m.onclick = toggleMute; q.onclick = () => location.reload(); r.focus()

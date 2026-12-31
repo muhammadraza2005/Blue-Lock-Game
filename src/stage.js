@@ -2,6 +2,7 @@
 // photographed from a fresh angle for every cut.
 import * as THREE from 'three'
 import { words } from './touch.js'
+import { speak, stopVoice } from './voice.js'
 import { G, PHONE, wait, onPress, onUpdate, view, renderer, camera, scene } from './engine.js'
 import { figure, CAST } from './portraits.js'
 import { flagEl } from './flags.js'
@@ -78,20 +79,23 @@ function keepIn(ln) {
   const w = ln.offsetWidth / 2, h = ln.offsetHeight / 2 + 6, x = Math.max(w + 12, Math.min(innerWidth - w - 12, ln.offsetLeft)), side = x + w > innerWidth - 130
   ln.style.left = `${x}px`; ln.style.top = `${Math.max(h + (side ? 54 : 10), Math.min(innerHeight - h - (side ? 48 : 10), ln.offsetTop))}px`
 }
-function advance(cutEl, text, id) {
+function advance(cutEl, text, id, kind) {
   const tx = cutEl.querySelector('.tx')
   return new Promise((res) => {
     let n = 0, t = 0, beep = 0
+    // the words appear as fast as they are said
+    const said = text ? speak(id, text, { think: kind === 'think' }) : 0, pace = said ? Math.max(18, text.length / (said * 0.9)) : 46
     if (tx) tx.innerHTML = '<span></span><span style="visibility:hidden"></span>'
     const paint = () => { if (tx) { tx.children[0].textContent = text.slice(0, n); tx.children[1].textContent = text.slice(n) } }
-    const done = () => { offU(); offK(); el.removeEventListener('click', go); res() }
+    const done = () => { offU(); offK(); el.removeEventListener('click', go); stopVoice(); res() }
     const quiet = () => cutEl.querySelectorAll('.talking').forEach((e) => e.classList.remove('talking'))
-    const go = () => { if (n < text.length) { n = text.length; paint(); quiet() } else { sfx.ui(); done() } }
+    const go = () => { if (n < text.length) { n = text.length; paint(); if (!said) quiet() } else { sfx.ui(); done() } }
     const offU = onUpdate((_, r) => {
       if (G.skip) return done()
       t += r
-      const want = Math.min(text.length, Math.floor(t * 46))
-      if (want > n) { n = want; paint(); if (n - beep > 3) { beep = n; sfx.talk((VOICE[id] || 1) * (0.94 + Math.random() * 0.12)) } if (n >= text.length) quiet() }
+      const want = Math.min(text.length, Math.floor(t * pace))
+      if (want > n) { n = want; paint(); if (n - beep > 3) { beep = n; if (!said) sfx.talk((VOICE[id] || 1) * (0.94 + Math.random() * 0.12)) } if (n >= text.length && !said) quiet() }
+      if (said && t > said) quiet()
     })
     const offK = onPress((k) => { if (['Space', 'Enter', 'KeyE'].includes(k)) go() })
     el.addEventListener('click', go); paint()
@@ -132,7 +136,7 @@ export async function say(o) {
   C.insertAdjacentHTML('beforeend', '<div class="nextkey">' + (PHONE ? 'Tap to go on' : '<kbd>Space</kbd> Next') + '</div><button class="skip">Skip scene' + (PHONE ? '' : ' (Q)') + '</button>')
   C.querySelector('.skip').onclick = (e) => { e.stopPropagation(); G.skip = true }
   el.replaceChildren(C)
-  await advance(C, o.text, o.who)
+  await advance(C, o.text, o.who, kind)
 }
 
 /** A picture with no words, held for a moment. */
@@ -146,7 +150,7 @@ export async function echo(bg, text) {
   const C = cut(null); C.append(plate(bg)); el.replaceChildren(C); sfx.cut()
   for (const [i, x, y] of [[0, 34, 62], [1, 62, 40], [2, 80, 24]]) {
     const s = document.createElement('div'); s.className = 'echo'; s.textContent = text; s.style.cssText = `left:${x}%;top:${y}%;--k:${1 - i * 0.28};opacity:${1 - i * 0.22}`
-    C.append(s); sfx.call([-0.4, 0.4, 0.8][i], i > 0); await wait(0.6, true)
+    C.append(s); if (!speak('sumi', text, { pan: [-0.4, 0.4, 0.8][i], far: i * 0.45, over: true })) sfx.call([-0.4, 0.4, 0.8][i], i > 0); await wait(0.6, true)
   }
   await wait(0.7, true)
 }

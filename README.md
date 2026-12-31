@@ -67,6 +67,7 @@ To try it on your own phone, run `npm run dev -- --host` and open the network ad
 
 - `src/engine.js`: the clock, the keyboard and mouse, and telling a phone from a laptop
 - `src/touch.js`: the controls and hints for phones
+- `src/voice.js`, `public/voice`: the spoken lines, recorded with the scripts in `tools/voices`
 - `src/portraits.js`: the 2D character rig (faces, hair, hands, boots, poses), used in cutscenes and on the pitch
 - `src/actor.js`: players on the pitch and the ball physics (spin, bounce, rails, nets)
 - `src/stage.js`, `src/art.js`, `src/warm.js`: cutscene cuts, painted places and the yellow cutscene palette
@@ -89,6 +90,6 @@ To try it on your own phone, run `npm run dev -- --host` and open the network ad
 - `src/pitch.js`: the painted pitch, kerbs and signs shared by later places
 - `src/moves.js`: what Jun learns from mission 4 on, mostly without the ball
 - `src/world.js`, `src/toon.js`: the cel-shaded ferry (Three.js)
-- `src/audio.js`: all sound and music, synthesised in the browser
+- `src/audio.js`: all effects and music, synthesised in the browser
 
-The characters, story, art and sound are original to this project.
+The characters, story, art and sound are original to this project. The spoken lines were made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), a free voice model (Apache 2.0).

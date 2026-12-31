@@ -1,6 +1,7 @@
 // The playable parts: receiving a pass, running with the ball, passing and shooting.
 import * as THREE from 'three'
 import { pad, words } from './touch.js'
+import { speak } from './voice.js'
 import { G, PHONE, axis, camera, keys, mouse, onPress, onUpdate, wait, damp, lerp, ease, view, scene } from './engine.js'
 import { bust, CAST } from './portraits.js'
 import { GLOVE } from './art.js'
@@ -54,8 +55,8 @@ function project(p, node, oy = 0) {
 const barks = document.createElement('div'); barks.id = 'barks'; document.body.append(barks)
 export function bark(who, mood, text, d = 2.4) {
   const n = document.createElement('div'); n.className = 'bark talking'; n.style.setProperty('--c', CAST[who].bg)
-  n.innerHTML = `<div class="face">${bust(who, mood, 0.4)}</div><p>${text}</p>`; barks.replaceChildren(n); sfx.talk(who === 'oda' ? 1.5 : 1)
-  wait(0.9, true).then(() => n.classList.remove('talking')); wait(d, true).then(() => n.remove())
+  n.innerHTML = `<div class="face">${bust(who, mood, 0.4)}</div><p>${text}</p>`; barks.replaceChildren(n); const said = speak(who, text); if (!said) sfx.talk(who === 'oda' ? 1.5 : 1)
+  d = Math.max(d, said + 0.3); wait(said || 0.9, true).then(() => n.classList.remove('talking')); wait(d, true).then(() => n.remove())
 }
 export async function toast(t, cls = '', sub = '', d = 0.9) { const n = add('toast ' + cls, t + (sub ? `<small>${words(sub)}</small>` : '')); await wait(d, true); n.remove() }
 
@@ -285,7 +286,7 @@ export async function shoot({ scripted = null, limit = 3.4, task, hint, eye = fa
       t += real; beat += real; if (beat > 0.8) { beat = 0; sfx.heart() }
       // Gou shifts his weight from side to side: he can only push off the way he is leaning
       if (lead.length && t > lead[0][0]) { const [, m, x] = lead.shift(); bark(rival.keeper, m, x, 1.9) }
-      if (shout && (since += real) > 1.05) { since = 0; sfx.call(-0.7); shout.classList.remove('on'); void shout.offsetWidth; shout.classList.add('on'); shout.style.opacity = '' }
+      if (shout && (since += real) > 1.05) { since = 0; if (!speak('oda', 'Jun!', { pan: -0.7, over: true })) sfx.call(-0.7); shout.classList.remove('on'); void shout.offsetWidth; shout.classList.add('on'); shout.style.opacity = '' }
       if (flat) { K.pos.x = J.pos.x * 0.14; K.tilt = 0; feet.forEach((n) => { n.className = 'foot feint'; project(V(K.pos.x + +n.dataset.s * 0.42, 0.06, K.pos.z + 0.2), n) }) }
       else if (eye) readKeeper(real)
       else { lean = Math.sin(t * 2.5 + 0.6); K.pos.x = J.pos.x * 0.14 + lean * 0.75; K.tilt = -lean * 0.24 }
@@ -496,7 +497,7 @@ export async function theCall({ defenders, task, hard = false, quiet = false, ah
     const done = (v) => { offU(); offK(); res(v) }
     const offU = onUpdate((_, real) => {
       t += real
-      for (const w of words) if (!w.on && t > w.at) { w.on = true; w.n.classList.add('on'); sfx.call(SLOTS[w.s][0] / 50 - 1, !w.real) }
+      for (const w of words) if (!w.on && t > w.at) { w.on = true; w.n.classList.add('on'); const pan = SLOTS[w.s][0] / 50 - 1; if (!speak('oda', w.n.textContent, { pan, far: w.real ? 0 : 0.6, over: true })) sfx.call(pan, !w.real) }
       const mx = mouse.x * 50 + 50, my = 50 - mouse.y * 50; let best = 1e9; sel = null
       for (const w of words) if (w.on) { const d = Math.hypot((SLOTS[w.s][0] - mx) * 1.6, SLOTS[w.s][1] - my); if (d < best) { best = d; sel = w } }
       if (best > 42) sel = null

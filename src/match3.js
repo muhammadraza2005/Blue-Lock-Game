@@ -1,6 +1,7 @@
 // Mission 3: The Drained Dam. Always finishes Kamome 2, Nagihama 2. Script: docs/SCRIPT.md
 import { G, wait } from './engine.js'
 import { insert, echo, caption, awakenCard } from './stage.js'
+import { speak } from './voice.js'
 import { touch, run, shoot, retry, score, setMatch, attack, mateScores, theCall, celebrate, goAboard, bark, V } from './moments.js'
 import { sfx, music } from './audio.js'
 import { cheer, setPlace, setLight } from './world.js'
@@ -77,9 +78,9 @@ export async function playMatch3(A, ball, from = 0, onPart) {
         word = P.word
         await P.carry(A.sumi, -2.4, 3.4, 4.6); A.sumi.stop(); claps([16, 3, 6]); await P.wait(0.7); A.sumi.pose = null
         A.sumi.act('kick'); sfx.kick(); await ball.kick(V(0.2, 0.2, 13.6), 1.15); ball.roll(V(0, 1.4, 0.8))
-        const mine = (a, d, o) => { const q = a.pos; P.word('Mine!', V(q.x, 2.4, q.z), { d: 1.7, ...o }); if (d) sfx.call(d) }
+        const mine = (a, d, o) => { const q = a.pos; P.word('Mine!', V(q.x, 2.4, q.z), { d: 1.7, ...o }); if (d && !speak(a.id, 'Mine!', { pan: d, over: true })) sfx.call(d) }
         A.minato.run(-1.9, 14, 4); A.hayate.run(2.2, 14.2, 4); mine(A.minato, -0.5); await P.wait(0.22); mine(A.hayate, 0.5)
-        await P.wait(0.3); sfx.call(-0.9, true); P.word('mine!', V(-17, 3.4, 12), { faint: true, d: 1.4 }); await P.wait(0.18); sfx.call(0.9, true); P.word('mine!', V(17, 3.4, 15), { faint: true, d: 1.4 })
+        await P.wait(0.3); speak('minato', 'Mine!', { pan: -0.9, far: 0.6, over: true }) || sfx.call(-0.9, true); P.word('mine!', V(-17, 3.4, 12), { faint: true, d: 1.4 }); await P.wait(0.18); speak('hayate', 'Mine!', { pan: 0.9, far: 0.6, over: true }) || sfx.call(0.9, true); P.word('mine!', V(17, 3.4, 15), { faint: true, d: 1.4 })
         A.minato.stop(); A.hayate.stop(); A.nao.go(0.3, 13.2, 7)
         await P.wait(0.95); const b = ball.pos; await A.nao.go(b.x, b.z - 0.5, 7); sfx.touch()
         P.bark('minato', 'shock', 'I thought you had it!', 1.9); A.sora.run(1.2, 19.5, 3); await P.walkIn(A.nao, -1.3)

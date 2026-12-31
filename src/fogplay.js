@@ -1,5 +1,6 @@
 // Mission 7: playing by sound. Choosing a voice in the fog, and blocking a shot on the line.
 import * as THREE from 'three'
+import { speak } from './voice.js'
 import { G, axis, camera, keys, mouse, onPress, onUpdate, wait, damp } from './engine.js'
 import { kit, V, bark, toast, impact, echoWord, stats } from './moments.js'
 import { sfx } from './audio.js'
@@ -24,7 +25,7 @@ export async function voices({ jun, list, task, limit = 9 }) {
       t += real; let best = 34; sel = null
       for (const w of W) {
         kit.project(w.a.pos, w.n, 2.2)
-        if (!w.on && t > w.at) { w.on = true; w.n.classList.add('on'); sfx.call(clampN(w.a.pos.x / 8, -1, 1)) }
+        if (!w.on && t > w.at) { w.on = true; w.n.classList.add('on'); const pan = clampN(w.a.pos.x / 8, -1, 1); if (!speak(w.v.who, w.v.text, { pan, over: true })) sfx.call(pan) }
         if (!w.on) continue
         // somebody is standing next to him: too many footsteps
         if (w.v.covered && (w.step -= real) < 0) { w.step = 0.85; const s = clampN(w.a.pos.x / 8, -1, 1); for (const k of [0, 0.13, 0.26]) wait(k, true).then(() => sfx.step(s)); echoWord('tap tap tap', V(w.a.pos.x + 0.6, 0.5, w.a.pos.z + 0.4), { d: 0.7, faint: true }) }

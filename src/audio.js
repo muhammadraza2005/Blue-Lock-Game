@@ -1,4 +1,4 @@
-// All sound is synthesised here: no samples, no licensed audio.
+// All effects and music are synthesised here: no samples, no licensed audio. Spoken lines are in voice.js.
 let ctx, out, noiseBuf, musicBus, amb, gate, seaOn = true
 let mode = 'off', stepN = 0, nextT = 0
 export let muted = false
@@ -20,6 +20,12 @@ export function initAudio() {
   nextT = ctx.currentTime + 0.1
   setInterval(tick, 40)
 }
+/** For the spoken lines. */
+export const audio = () => ({ ctx, out })
+/** Lower the music while somebody talks. */
+export function duck(on) { musicBus.gain.setTargetAtTime(on ? 0.14 : 0.34, ctx.currentTime, on ? 0.06 : 0.35) }
+/** Stop every sound while the game is paused. */
+export function freeze(on) { if (ctx) on ? ctx.suspend() : ctx.resume() }
 export function toggleMute() { muted = !muted; if (out) out.gain.value = muted ? 0 : 0.8; return muted }
 
 function tone(f, { t = 0, d = 0.2, type = 'sine', v = 0.3, to, bus = out, a = 0.004 } = {}) {

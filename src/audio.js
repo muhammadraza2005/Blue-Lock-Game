@@ -44,6 +44,7 @@ export const sfx = {
   post() { tone(880, { d: 0.9, type: 'triangle', v: 0.45 }); tone(1327, { d: 0.7, v: 0.25 }); tone(2213, { d: 0.4, v: 0.12 }) },
   net() { noise({ d: 0.4, f: 2600, to: 700, v: 0.45 }) },
   save() { tone(140, { d: 0.18, to: 60, v: 0.8 }); noise({ d: 0.1, f: 700, v: 0.6 }) },
+  plant() { tone(98, { d: 0.16, to: 52, v: 0.9 }); tone(1568, { d: 0.22, v: 0.12 }) },
   crack() { noise({ d: 0.05, f: 2600, v: 0.9 }); noise({ t: 0.05, d: 0.04, f: 1500, v: 0.7 }); tone(75, { d: 0.6, to: 30, v: 0.9 }) },
   slide() { noise({ d: 0.45, f: 1400, to: 500, v: 0.32 }) },
   whistle(n = 1) { for (let i = 0; i < n; i++) { const d = i === n - 1 ? 0.7 : 0.22; tone(2350, { t: i * 0.32, d, type: 'square', v: 0.07 }); tone(2480, { t: i * 0.32, d, type: 'square', v: 0.07 }) } },

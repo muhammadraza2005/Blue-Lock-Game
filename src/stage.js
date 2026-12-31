@@ -9,7 +9,7 @@ import { sfx } from './audio.js'
 import { warmCanvas } from './warm.js'
 
 const el = document.getElementById('stage')
-const VOICE = { jun: 1, oda: 1.5, toma: 0.82, gou: 0.55, shiomi: 1.2 }
+const VOICE = { jun: 1, oda: 1.5, toma: 0.82, gou: 0.55, shiomi: 1.2, wataru: 0.9, hayate: 0.8, sora: 1.35, minato: 0.75 }
 const FULL = '-180 20 760 1200'
 let actors = {}
 export const setExtras = (a) => { actors = a }
@@ -53,7 +53,7 @@ function who(o, x, talk, turn) {
   const [h, t] = SHOT[o.shot || 'mid'], d = document.createElement('div')
   d.className = `who ${x < 50 ? 'l' : 'r'} ${HOT.includes(o.mood) ? 'hot' : 'quiet'} ${talk ? 'talking' : ''}`
   // shorter people really are shorter on screen
-  const drop = { oda: 11, sora: 10, gou: -7, toma: -4 }[o.who] || 0
+  const drop = { oda: 11, sora: 10, gou: -7, toma: -4, wataru: -3, minato: -6 }[o.who] || 0
   d.style.cssText = `--h:${h}vh;--t:${t + drop * (h / 190)}vh;--x:${x}%`
   d.innerHTML = `<div>${figure(o.who, o.mood, o.pose || 'stand', { talk, turn: o.turn ?? turn, view: FULL })}</div>`
   return d
@@ -135,12 +135,13 @@ export async function caption(text, dur = 1.9) {
   if (G.skip) return
   const C = cut(null); C.classList.add('cap'); C.innerHTML = `<p>${text}</p>`; el.replaceChildren(C); await wait(dur, true)
 }
-export async function awakenCard() {
+/** art: the picture before the card. title, text: what Jun has just learned. */
+export async function awakenCard({ art = 'dead', title = 'Dead<br>Touch', text = 'Press Space at the exact moment. The ball stops with no bounce, and the keeper gets no time to prepare.' } = {}) {
   if (G.skip) return
   fxOff?.(); fxOff = null; el.hidden = false; view.hidden = true
-  el.innerHTML = `<div class="wake">${ART.dead}</div>`
+  el.innerHTML = `<div class="wake">${ART[art]}</div>`
   sfx.dead(); await wait(1.5, true)
   if (G.skip) return
-  el.innerHTML = `<div class="wake"><div class="who quiet r" style="--h:290vh;--t:-26vh;--x:78%"><div>${figure('jun', 'focus', 'stand', { view: FULL, turn: -0.25 })}</div></div><div class="t"><h2>Dead<br>Touch</h2><p>Press Space at the exact moment. The ball stops with no bounce, and the keeper gets no time to prepare.</p></div><div class="nextkey"><kbd>Space</kbd> Continue</div></div>`
+  el.innerHTML = `<div class="wake"><div class="who quiet r" style="--h:290vh;--t:-26vh;--x:78%"><div>${figure('jun', 'focus', 'stand', { view: FULL, turn: -0.25 })}</div></div><div class="t"><h2>${title}</h2><p>${text}</p></div><div class="nextkey"><kbd>Space</kbd> Continue</div></div>`
   sfx.slam(); await advance(el, '', 'jun')
 }

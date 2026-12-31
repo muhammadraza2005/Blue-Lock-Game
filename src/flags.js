@@ -12,6 +12,7 @@ export const FLAGS = {
   K: [[Y, 0, 0, 0.5, 1], [B, 0.5, 0, 0.5, 1]],
   P: [[B, 0, 0, 1, 1], [W, 0.28, 0.28, 0.44, 0.44]],
   U: [[R, 0, 0, 1, 1], [W, 0.5, 0, 0.5, 0.5], [W, 0, 0.5, 0.5, 0.5]],
+  L: (c, s) => { r(c, s, '#2f9e5b', 0, 0, 1, 1); c.fillStyle = '#fff6dc'; c.beginPath(); c.ellipse(s * 0.44, s / 2, s * 0.27, s * 0.17, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(s * 0.62, s / 2); c.lineTo(s * 0.86, s * 0.3); c.lineTo(s * 0.86, s * 0.7); c.fill() },
   F: (c, s) => { r(c, s, W, 0, 0, 1, 1); c.fillStyle = R; c.beginPath(); c.moveTo(s / 2, 0); c.lineTo(s, s / 2); c.lineTo(s / 2, s); c.lineTo(0, s / 2); c.fill() },
 }
 const r = (c, s, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x * s, y * s, w * s, h * s) }

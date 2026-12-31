@@ -7,6 +7,7 @@ let uid = 0
 
 const KAM = { team: 'KAM', kit: '#ffd21f', kitD: '#e2a800', trim: INK, shorts: '#ffffff', shortsD: '#c9d7e4', sock: '#ffd21f', sockD: '#e2a800', boot: '#1c5fd1', bootD: '#143f94', flag: 'G', bg: '#ffd21f' }
 const TET = { team: 'TET', kit: '#c9202b', kitD: '#8d1220', trim: '#ffffff', shorts: '#1a2647', shortsD: '#0d1530', sock: '#c9202b', sockD: '#8d1220', boot: '#ffffff', bootD: '#b7c6d6', flag: 'U', bg: '#c9202b' }
+const TAT = { team: 'TAT', kit: '#2f9e5b', kitD: '#1d7040', trim: '#fff6dc', shorts: '#fff6dc', shortsD: '#dfcd9f', sock: '#2f9e5b', sockD: '#1d7040', boot: '#ff8a3c', bootD: '#c75f17', flag: 'L', bg: '#5fbf7f' }
 const TAN = { skin: '#efb988', shade: '#cf8a5c' }, TAN2 = { skin: '#f4c396', shade: '#d8956a' }, PALE = { skin: '#fbe0c8', shade: '#d9a98d' }, PALE2 = { skin: '#f6d3b6', shade: '#cf9c7c' }
 
 // f: skull. t temple, c cheek, j jaw half-width, jy jaw height, h chin half-width, cy chin height, r roundness (0 angular, 1 round)
@@ -37,6 +38,17 @@ export const CAST = {
     f: { t: 70, c: 73, j: 50, jy: 292, h: 14, cy: 342, r: 0 }, e: { x: 36, y: 230, w: 0.98, h: 0.8, slant: 5, flat: 0.8, ir: 0.88, bt: 4, by: 3 }, n: ['long', 270], m: [304, 0.85] },
   shun: { ...TET, ...PALE, name: 'Shun', num: 8, slim: 0.96, style: 'fringe', hair: '#8f9bab', hairD: '#5f6b7c', hl: '#c3ccd6', eye: '#a5803a', eyeD: '#4b3510',
     f: { t: 74, c: 72, j: 42, jy: 284, h: 7, cy: 336, r: 0.1 }, e: { x: 37, y: 230, w: 1.16, h: 0.66, slant: 11, flat: 0.8, ir: 0.8, bt: 3.6, by: 3 }, n: ['straight', 264], m: [297, 0.72] },
+  // Tatejima squad
+  wataru: { ...TAT, ...TAN, name: 'Wataru', num: 1, gloves: true, slim: 1.08, wide: 1.06, kit: '#fff3d6', kitD: '#e0c793', trim: '#e8352b', shorts: '#e8352b', shortsD: '#a81e1a', sock: '#fff3d6', sockD: '#e0c793', style: 'tuft', hair: '#2b2026', hairD: '#150e13', hl: '#5b4650', eye: '#c4742c', eyeD: '#4d2408',
+    f: { t: 78, c: 84, j: 66, jy: 296, h: 24, cy: 330, r: 0.85 }, e: { x: 41, y: 234, w: 1.02, h: 0.98, slant: -4, flat: 0.1, ir: 0.95, bt: 9, by: -5 }, n: ['broad', 268], m: [297, 1.4] },
+  genta: { ...TAT, ...TAN2, name: 'Genta', num: 9, slim: 1.02, style: 'knot', hair: '#5a2f1e', hairD: '#371a0f', hl: '#8f5539', eye: '#4f7f4a', eyeD: '#1c3a1a',
+    f: { t: 71, c: 72, j: 60, jy: 300, h: 19, cy: 346, r: 0.3 }, e: { x: 36, y: 232, w: 1.04, h: 0.8, slant: 6, flat: 0.5, ir: 0.86, bt: 8, by: 4 }, n: ['hook', 274], m: [307, 1.1], beard: 1 },
+  masa: { ...TAT, ...PALE2, name: 'Masa', num: 3, slim: 1.2, wide: 1.16, style: 'flattop', hair: '#33302c', hairD: '#1b1916', hl: '#5e5850', eye: '#6b5136', eyeD: '#2b1c0e',
+    f: { t: 82, c: 88, j: 80, jy: 302, h: 38, cy: 336, r: 0.6 }, e: { x: 39, y: 236, w: 0.76, h: 0.8, slant: -2, flat: 0.6, ir: 0.86, bt: 13, by: 4 }, n: ['broad', 274], m: [304, 1] },
+  kei: { ...TAT, ...PALE, name: 'Kei', num: 6, slim: 0.84, wide: 0.9, style: 'curtain', hair: '#b08a5a', hairD: '#7d5c35', hl: '#dcbd8c', eye: '#8b6fae', eyeD: '#3d2856',
+    f: { t: 69, c: 70, j: 47, jy: 292, h: 12, cy: 340, r: 0.45 }, e: { x: 38, y: 232, w: 1.12, h: 1.08, slant: -6, flat: 0.3, ir: 1, bt: 3.8, by: -4 }, n: ['straight', 266], m: [299, 0.8] },
+  ryo: { ...TAT, ...TAN, name: 'Ryo', num: 8, slim: 0.96, style: 'swoop', hair: '#7a2f2a', hairD: '#4c1815', hl: '#b75a4c', eye: '#3f8f86', eyeD: '#123f3a',
+    f: { t: 75, c: 79, j: 58, jy: 284, h: 15, cy: 324, r: 0.7 }, e: { x: 40, y: 230, w: 1.1, h: 1.02, slant: 3, flat: 0.1, ir: 1, bt: 7, by: 0 }, n: ['button', 260], m: [289, 1.05], freckles: 1 },
 }
 
 CAST.kicker = { ...CAST.toma, name: '', num: 0, hood: true, kit: '#6d7a8c', kitD: '#4a5566', trim: '#8c99aa', shorts: '#2b3547', shortsD: '#1a2230', sock: '#2b3547', sockD: '#1a2230' }
@@ -117,6 +129,38 @@ const STYLE = {
     shade: 'M112 140 H288 V190 Q266 150 244 132 Q230 184 190 216 Q150 236 112 224Z',
   },
 }
+
+Object.assign(STYLE, {
+  // short and messy, pushed up by a twisted white headband
+  tuft: {
+    back: (c) => p('M116 226 Q104 156 124 114 Q156 74 204 74 Q254 74 280 114 Q298 156 284 226Z', c.hairD, 3.6) + locks([[122, 120, 156, 92, 104, 60, -6], [146, 98, 186, 78, 142, 26, -8], [176, 84, 218, 76, 190, 10, -4], [208, 78, 248, 90, 240, 16, 6], [238, 90, 276, 118, 288, 46, 8]], c.hairD),
+    front: (c) => p('M118 172 Q114 118 150 92 Q200 70 252 92 Q288 118 282 172Z', c.hair, 3.4) + locks([[128, 126, 160, 104, 132, 58, -6], [154, 106, 192, 92, 168, 34, -6], [186, 94, 224, 94, 212, 26, 2], [218, 96, 254, 108, 258, 42, 6], [246, 108, 276, 134, 290, 78, 6]], c.hair)
+      + p('M110 158 Q200 128 290 158 L291 184 Q200 154 109 184Z', '#fffdf4', 3.6) + ln('M132 150 l10 22 M158 143 l10 23 M186 139 l9 23 M214 139 l8 23 M242 143 l7 23 M266 150 l6 22', 2.6, 0.7)
+      + p('M282 160 L322 138 L314 168 L330 188 L286 180Z', '#fffdf4', 3.2),
+    shade: 'M108 176 H292 V196 Q200 170 108 198Z',
+  },
+  // sides shaved short, the rest tied on top
+  knot: {
+    back: (c) => p('M170 78 Q160 30 200 26 Q242 30 232 78Z', c.hair, 3.6) + p('M116 204 Q106 140 130 104 Q160 74 202 74 Q246 74 272 104 Q296 140 284 204Z', c.hl, 3.6),
+    front: (c) => p('M128 170 Q126 112 158 86 Q200 66 244 86 Q276 112 272 170 Q262 136 236 124 Q200 112 164 124 Q138 136 128 170Z', c.hair, 3.4) + strands('M150 124 Q160 96 194 78 M178 114 Q184 92 200 78 M222 114 Q216 92 204 78 M252 124 Q240 96 210 78', c) + p('M172 74 Q200 86 230 74 L228 62 Q200 72 174 62Z', '#e8352b', 3),
+    shade: 'M112 140 H288 V160 Q240 128 200 126 Q160 128 112 166Z',
+  },
+  flattop: {
+    back: (c) => p('M112 210 Q104 140 118 82 Q200 56 284 82 Q298 140 288 210Z', c.hairD, 3.6),
+    front: (c) => p('M116 168 L118 66 L136 72 L150 60 L168 68 L186 57 L204 66 L222 56 L238 67 L256 60 L268 70 L284 66 L284 168 L270 144 Q200 128 130 144Z', c.hair, 3.6) + strands('M140 84 v26 M164 80 v24 M190 78 v22 M216 78 v22 M240 80 v24 M262 84 v26', { hairD: c.hl }),
+    shade: 'M108 142 H292 V162 Q200 146 108 166Z',
+  },
+  curtain: {
+    back: (c) => p('M106 300 Q88 170 120 106 Q154 58 204 60 Q258 58 286 108 Q312 172 294 300 L262 312 L140 312Z', c.hairD, 3.6),
+    front: (c) => p('M200 98 Q196 78 176 78 Q132 86 114 140 Q100 200 112 296 Q128 292 134 268 Q128 196 158 160 Q188 132 200 98Z', c.hair, 3.6) + p('M200 98 Q206 76 228 78 Q270 88 288 140 Q302 200 290 296 Q274 292 268 268 Q274 196 246 160 Q214 132 200 98Z', c.hair, 3.6) + strands('M186 96 Q146 128 126 220 M168 90 Q128 130 118 200 M214 96 Q256 128 276 220 M234 90 Q274 130 284 200', c),
+    shade: 'M112 140 H288 V230 L268 232 Q268 190 244 168 Q214 144 200 118 Q186 144 158 168 Q134 190 134 232 L112 230Z',
+  },
+  swoop: {
+    back: (c) => p('M114 232 Q98 156 122 108 Q156 58 206 60 Q260 60 284 108 Q306 156 286 232Z', c.hairD, 3.6),
+    front: (c) => p('M118 192 Q112 140 134 120 Q128 70 186 50 Q256 32 300 74 Q284 76 280 88 Q300 112 284 192 Q280 160 258 142 Q220 152 176 144 Q140 144 118 192Z', c.hair, 3.6) + strands('M142 126 Q152 82 214 62 M168 132 Q180 94 246 70 M206 138 Q222 106 270 84', c) + flat('M150 106 Q176 70 236 60 Q196 80 178 112Z', c.hl, 0.75),
+    shade: 'M112 150 H288 V170 Q250 152 214 162 Q160 156 112 206Z',
+  },
+})
 
 const HAIR = {
   jun: {
@@ -226,6 +270,7 @@ function head(id, mood, n, talk, t = 0) {
     shiomi: ln(`M${F(-36)} 272 Q${F(-43)} 286 ${F(-37)} 300 M${F(34)} 272 Q${F(42)} 286 ${F(36)} 300 M${F(-58)} 246 q-8 3 -11 8 M${F(-58)} 250 q-6 5 -7 10 M${F(54)} 246 q8 3 11 8 M${F(54)} 250 q6 5 7 10 M${F(-24)} 200 Q${F(0)} 195 ${F(24)} 200 M${F(-9)} 312 q9 3 18 0`, 2.3, 0.5),
     kuroda: ln(`M${F(-13)} 338 q13 5 26 0 M${F(0)} 338 v8`, 2.4, 0.5),
   }[id] || ''
+  const beard = c.beard ? ln(`M${F(-16)} 330 l6 9 M${F(-6)} 333 l4 9 M${F(6)} 333 l0 9 M${F(16)} 330 l-3 9`, 3, 0.75) : ''
   const freck = c.freckles ? [[-52, 262], [-43, 268], [-34, 262], [-46, 276], [34, 262], [43, 268], [51, 262], [44, 276]].map(([a, b]) => `<circle cx="${F(a)}" cy="${b}" r="2.4" fill="${c.shade}"/>`).join('') : ''
   const glasses = c.glasses ? `<g fill="#dff1ff" fill-opacity=".34" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"><path d="M${F(-66)} 212 H${F(-12)} L${F(-16)} 246 Q${F(-38)} 254 ${F(-60)} 244Z"/><path d="M${F(12)} 212 H${F(64 - t * 8)} L${F(58 - t * 8)} 244 Q${F(36)} 254 ${F(16)} 246Z"/></g>${ln(`M${F(-12)} 220 Q${F(0)} 214 ${F(12)} 220`, 4)}<path d="M${F(-54)} 218 l12 0 l-10 18 M${F(24)} 218 l10 0 l-9 16" fill="#fff" opacity=".7"/>` : ''
   return `<defs><clipPath id="f${n}"><path d="${face}"/></clipPath></defs>
@@ -238,7 +283,7 @@ function head(id, mood, n, talk, t = 0) {
     ${m.furrow ? ln(`M${F(-7)} 200 L${F(-3)} 218 M${F(7)} 199 L${F(3)} 218 M${F(-10)} 236 L${F(-3)} 243 M${F(10)} 236 L${F(3)} 243`, 2.8) : ''}</g>
   ${id === 'gou' ? `<g transform="translate(${t * 8} 0)">${h.front(c)}</g>` : ''}
   <g class="eyes" style="transform-origin:200px ${c.e.y}px">${eye(c, m, -1, `${id}${n}`, t)}${eye(c, m, 1, `${id}${n}`, t)}</g>
-  ${nose(c.n, t, c)}${extra}${freck}${glasses}
+  ${nose(c.n, t, c)}${extra}${beard}${freck}${glasses}
   <g class="${talk ? 'mouth-a' : ''}">${mouth(m.m[0])}</g>${talk ? `<g class="mouth-b">${mouth(m.m[1])}</g>` : ''}
   ${id === 'gou' ? '' : `<g transform="translate(${t * 9} 0)">${h.front(c)}</g>`}
   ${m.strain ? ln(`M${200 - Math.sign(t || 1) * 60} 178 l-8 9 l9 5 l-7 10`, 3.2, 0.85) : ''}
@@ -246,12 +291,13 @@ function head(id, mood, n, talk, t = 0) {
 }
 
 function headBack(id) {
-  const c = CAST[id], b = { ...c, hairD: c.hair }, short = ['buzz', 'crop'].includes(c.style) || id === 'gou'
+  const c = CAST[id], b = { ...c, hairD: c.hair }, short = ['buzz', 'crop', 'tuft', 'knot', 'flattop'].includes(c.style) || id === 'gou'
   const mass = short ? 'M118 216 Q100 136 134 98 Q160 74 202 74 Q246 74 270 98 Q302 136 284 216 Q270 262 246 268 Q200 280 156 268 Q130 260 118 216Z'
     : 'M118 226 Q92 150 122 104 Q156 58 204 60 Q258 60 284 106 Q308 152 282 226 L272 258 L258 240 L246 278 L230 250 L214 292 L200 256 L184 290 L170 250 L154 276 L142 240 L128 256Z'
   let s = `<path d="M158 240 V350 H242 V240Z" fill="${c.shade}"/>` + (short ? [-1, 1].map((q) => p(`M${200 + q * 80} 218 q${q * 20} -8 ${q * 18} 14 q${-q * 2} 20 ${-q * 18} 22Z`, c.skin, 3.4)).join('') : '')
   s += styleOf(id).back(b) + p(mass, c.hair, 3.6) + (c.style === 'buzz' ? '' : strands('M160 96 Q138 150 146 226 M188 84 Q172 160 182 250 M218 84 Q234 160 222 246 M246 98 Q268 150 256 226', c)) + flat('M136 134 L148 112 L156 124 L172 100 L180 112 L198 94 L206 106 L226 96 L232 110 L250 108 L262 130 Q240 116 200 114 Q160 116 136 134Z', c.hl || '#b87345', 0.7)
   if (id === 'oda') s += p('M112 142 Q200 118 288 142 L288 157 Q200 134 112 157Z', '#1c5fd1', 3.4)
+  if (id === 'wataru') s += p('M110 160 Q200 186 290 160 L289 184 Q200 210 111 184Z', '#fffdf4', 3.6)
   if (id === 'reiji') s += p('M112 208 Q200 190 288 208 L288 218 Q200 200 112 218Z', INK, 2)
   if (id === 'gou') s += p('M110 160 Q200 186 290 160 L289 184 Q200 210 111 184Z', '#fff', 3.6)
   if (id === 'toma') s += p('M178 250 Q200 262 222 250 L240 330 Q236 400 200 452 Q172 396 162 330Z', c.hair, 3.6) + strands('M192 290 Q186 350 198 420 M212 290 Q216 340 206 400', { hairD: '#a5262c' }) + p('M172 250 Q200 266 228 250 L230 268 Q200 284 170 268Z', '#ffd21f', 3)
@@ -333,6 +379,7 @@ export const POSES = {
   back: { up: -7, hd: [-14, 6, -4], eL: [30, 530], hL: [-20, 660], tL: 'open', eR: [370, 530], hR: [410, 650], tR: 'open', kL: [120, 930], fL: [70, 1165] },
   down: { up: 4, hd: [8, 26, 8], eL: [80, 566], hL: [94, 716], eR: [322, 566], hR: [310, 716], tL: 'fist', tR: 'fist' },
   shirt: { hd: [6, 6, 4], eL: [66, 560], hL: [158, 640], eR: [360, 548], hR: [306, 600], front: 'LR', tR: 'fist', tL: 'fist', shirt: 1 },
+  fishes: { up: 3, hd: [4, 2, 4], eR: [404, 520], hR: [452, 404], tR: 'fist', eL: [30, 545], hL: [112, 648], fish: 1 },
   side0: { up: 13, hd: [18, 10, -5], eL: [40, 540], hL: [150, 480], eR: [300, 560], hR: [236, 660], kL: [90, 890], fL: [-40, 1010], kR: [330, 860], fR: [380, 1080], front: 'R' },
   side1: { up: 11, hd: [16, 4, -4], eL: [90, 560], hL: [160, 640], eR: [280, 560], hR: [330, 660], kL: [190, 930], fL: [90, 1120], kR: [250, 920], fR: [240, 1160], front: 'R' },
   side2: { up: 13, hd: [18, 10, -5], eL: [70, 560], hL: [10, 670], eR: [330, 550], hR: [430, 470], kL: [320, 850], fL: [370, 1075], kR: [120, 890], fR: [-20, 1000], front: 'R' },
@@ -416,7 +463,7 @@ export function figure(id, mood = 'calm', pose = 'stand', { back = false, talk =
     ${c.hood && !back ? `<g transform="translate(${q.hd[0]} ${q.hd[1]}) rotate(${q.hd[2]} 200 345) translate(24 42) scale(.88)">${p('M200 40 Q92 44 92 190 Q92 300 128 372 L272 372 Q308 300 308 190 Q308 44 200 40Z', '#6d7a8c')}${p('M200 92 Q132 96 132 206 Q134 300 168 346 L232 346 Q266 300 268 206 Q268 96 200 92Z', '#1a2233')}${flat('M176 318 Q200 330 224 318 L214 346 Q200 354 186 346Z', '#7d7480')}</g>` : ''}
     ${lf ? arm('L') : ''}${rf ? arm('R') : ''}
     ${q.coin ? `<g class="coin" transform="translate(${q.coin[0]} ${q.coin[1]})"><g><circle r="26" fill="#ffd21f" stroke="${INK}" stroke-width="4"/><circle r="17" fill="none" stroke="#b98a00" stroke-width="3"/><path d="M0 -10 V10 M-8 3 q8 11 16 0" stroke="#b98a00" stroke-width="3" fill="none"/></g></g>` : ''}</g>
-  ${q.shirt ? shirtArt() : ''}
+  ${q.shirt ? shirtArt() : ''}${q.fish ? fishArt(462, 404) : ''}
   ${q.ball ? ballArt(...q.ball, 50) : ''}
   </svg>`
 }
@@ -425,6 +472,11 @@ export function ballArt(x, y, r) {
   return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#fff" stroke="${INK}" stroke-width="6"/><path d="M${-r * 0.3} ${-r * 0.35} L${r * 0.2} ${-r * 0.45} L${r * 0.42} 0 L${r * 0.05} ${r * 0.32} L${-r * 0.38} ${r * 0.1}Z" fill="#1c5fd1"/><path d="M${r * 0.42} 0 L${r * 0.95} ${r * 0.1} M${r * 0.05} ${r * 0.32} L${r * 0.1} ${r * 0.95} M${-r * 0.38} ${r * 0.1} L${-r * 0.9} ${r * 0.35} M${-r * 0.3} ${-r * 0.35} L${-r * 0.55} ${-r * 0.8} M${r * 0.2} ${-r * 0.45} L${r * 0.4} ${-r * 0.88}" stroke="${INK}" stroke-width="4"/><path d="M${r * 0.75} ${-r * 0.6} A${r} ${r} 0 0 1 ${-r * 0.1} ${r * 0.95} A${r * 1.3} ${r * 1.3} 0 0 0 ${r * 0.75} ${-r * 0.6}Z" fill="#9fb7c9" opacity=".6"/></g>`
 }
 
+/** Two sea bream on a string: Wataru's idea of a present. */
+export function fishArt(x, y) {
+  const f = (dx, r, k) => `<g transform="translate(${dx} ${66 + k}) rotate(${r})">${p('M0 -58 Q46 -10 34 62 Q26 104 4 126 L34 168 L0 156 L-34 168 L-8 126 Q-40 92 -36 40 Q-34 -14 0 -58Z', '#ff9a86', 3.8)}${flat('M-4 -40 Q-30 0 -28 48 Q-24 92 0 118 Q-10 70 -6 20Z', '#fff1de')}${ln('M14 -14 Q24 4 16 22 M8 44 q10 6 18 0 M4 66 q10 6 18 0 M2 88 q8 5 14 0', 2.6, 0.6)}<circle cx="8" cy="-24" r="8" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="9" cy="-24" r="3.4" fill="${INK}"/></g>`
+  return `<g transform="translate(${x} ${y})"><path d="M0 0 L-28 20 M0 0 L30 26" stroke="${INK}" stroke-width="4" fill="none"/>${f(-34, 8, 14)}${f(36, -7, 22)}</g>`
+}
 /** The spare number 12 shirt Oda hands over at the harbour. */
 function shirtArt() {
   return `<g transform="translate(232 640) rotate(-4)">${p('M-92 -60 L-40 -84 Q0 -58 40 -84 L92 -60 L118 0 L82 18 L72 -8 L74 150 L-74 150 L-72 -8 L-82 18 L-118 0Z', '#ffd21f')}${flat('M20 -70 L92 -60 L116 0 L82 16 L72 -8 L74 148 L30 148 Q52 40 20 -70Z', '#e2a800')}<text x="0" y="74" text-anchor="middle" font-family="'Bricolage Grotesque Variable',sans-serif" font-weight="800" font-size="92" fill="${INK}">12</text>${ln('M-60 120 l18 6 M-58 128 l18 6 M46 -20 l12 14 M58 -20 l-12 14', 3, 0.6)}</g>`

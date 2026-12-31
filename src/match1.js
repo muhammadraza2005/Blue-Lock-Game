@@ -1,26 +1,23 @@
 // Mission 1: Ferry Deck. Always finishes Kamome 1, Tetsuura 3. Story plan: docs/STORY.md
 import { G, view, scene as ferry } from './engine.js'
-import { say, insert, caption, awakenCard, closeStage } from './stage.js'
-import { touch, run, shoot, retry, clearHud, score, setActors, attack, odaHitsPost, celebrate, penalty, bark, V } from './moments.js'
+import { insert, caption, awakenCard } from './stage.js'
+import { touch, run, shoot, retry, score, setMatch, attack, odaHitsPost, celebrate, penalty, bark, V } from './moments.js'
 import { sfx, music } from './audio.js'
 import { cheer, setLight } from './world.js'
+import { scene, runParts, J, O, T } from './scene.js'
 
-async function scene(track, lines) {
-  clearHud(); if (track) music(track); G.skip = false; G.scale = 1
-  for (const l of lines) await (typeof l === 'function' ? l() : say(l))
-  G.skip = false; closeStage()
-}
 const N = Math.PI // facing Tetsuura's goal
 
-export async function playMatch(A, ball, from = 0) {
-  setActors(A, ball)
+export const TETSUURA = { code: 'TET', color: '#c9202b', keeper: 'gou', squad: ['toma', 'kuroda', 'reiji', 'shun', 'gou'], place: 'ferry' }
+
+export async function playMatch(A, ball, from = 0, onPart) {
+  setMatch(TETSUURA)
   const formation = () => {
     A.jun.show(true)
     A.jun.place(0, 7, N); A.oda.place(7.5, 3, N); A.minato.place(-6, 13, N); A.hayate.place(5, 14, N); A.sora.place(0, 21, N).act('ready')
     A.toma.place(-3.5, 1.5, 0); A.kuroda.place(-3, -9, 0); A.reiji.place(3.4, -12, 0); A.shun.place(9, -5, 0); A.gou.place(0, -21.4, 0).act('ready')
     ball.place(0, 0.115, 0)
   }
-  const J = (o) => ({ who: 'jun', ...o }), O = (o) => ({ who: 'oda', ...o }), T = (o) => ({ who: 'toma', ...o })
 
   const steps = [
     // 0 ---------- flashback: the penalty ----------
@@ -177,6 +174,7 @@ export async function playMatch(A, ball, from = 0) {
       () => { sfx.horn() },
     ]); setLight('day') },
   ]
-  for (let i = from; i < steps.length; i++) { if (from) { score.i = i > 7 ? 3 : i > 6 ? 2 : i > 4 ? 1 : 0; score.g = i > 9 ? 1 : 0 } await steps[i]() }
-  clearHud()
+  // a match resumed in the middle needs the score it had at that point
+  if (from) { score.i = from > 7 ? 3 : from > 6 ? 2 : from > 4 ? 1 : 0; score.g = from > 9 ? 1 : 0 }
+  await runParts(steps.map((s) => ['', s]), from, onPart)
 }

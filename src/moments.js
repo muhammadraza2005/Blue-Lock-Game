@@ -16,6 +16,8 @@ export const setActors = (a, b) => {
   A = a; ball = b
   ball.on = { net: (s, x, y) => { hitNet(s, x, y); sfx.net() }, rail: () => { if (ball.speed > 3) sfx.rail() }, bounce: (v) => { if (v > 1.6) sfx.touch() } }
 }
+/** The parts of this file that the later moves in moves.js build on. */
+export const kit = { hud, fp, get A() { return A }, get ball() { return ball }, get cam() { return cam }, base: (...a) => base(...a), add: (...a) => add(...a), project: (...a) => project(...a), lines: (o) => lines(o), fpv: (...a) => fpv(...a), popScore: () => popScore(), flash: (...a) => flash(...a), view: (f) => { mode = f }, hill: (x) => hill(x) }
 export const stats = { retries: 0, best: null, dead: 0, shot: 0, calls: 0 }
 
 // ---------- who is playing, and where ----------
@@ -380,6 +382,8 @@ export async function attack({ task, script, gap = 2.1 }) {
     if (out) { if (v.z > 1) { v.x *= -1; v.y = -1 } const a = Math.atan2(-v.y, v.x); edge.style.left = 50 + Math.cos(a) * 44 + '%'; edge.style.top = 50 + Math.sin(a) * 40 + '%'; edge.style.transform = `translate(-50%,-50%) rotate(${a}rad)` }
   })
   const api = {
+    /** Jun is on the ground and cannot move */
+    down: (t) => { slide = t; J.vel.set(0, 0, 0); J.act('slide') },
     /** Jun turns to a sound that is not the ball. */
     lure: (x, z, t) => { lure = V(x, 0.5, z); lure.t = t; J.face(lure) },
     word: echoWord,
@@ -399,7 +403,7 @@ export async function attack({ task, script, gap = 2.1 }) {
     beaten: (a, x, z, sp = 7) => { arrive(a, x, z, sp).then(() => { a.act('slide'); sfx.slide(); wait(1.2).then(() => { if (a.pose === 'slide') a.pose = null }) }) },
     shoot: async (a, x, y, T = 0.6, dive = 1) => {
       over = true; a.stop(); a.act('kick'); sfx.shot(); cam.shake = 0.18; G.scale = 0.42
-      const S = A.sora; S.dive = dive; wait(0.16).then(() => { S.act('dive'); S.run(S.pos.x + dive * 1.25, 21.3, 5) })
+      const S = A.sora; S.dive = dive; if (dive) wait(0.16).then(() => { S.act('dive'); S.run(S.pos.x + dive * 1.25, 21.3, 5) })
       await ball.kick(V(x, y, 22), T, { curl: -Math.sign(x) * 5 })
       await goal(a)
     },
@@ -426,12 +430,12 @@ export function echoWord(text, p, { d = 1.3, faint = false } = {}) {
   const off = onUpdate((_, r) => { t += r; project(p, n); if (t > d || !n.isConnected) { off(); n.remove() } })
 }
 
-/** Jun's pass finds a teammate, who scores in front of the player. carry: where he runs first. falls: he hits it too hard. */
-export async function mateScores({ who, to, carry, at, T = 0.75, falls = false, text }) {
-  const O = A[who], J = A.jun, K = A[rival.keeper]; J.show(true); J.stop(); ball.owner && ball.place(J.pos.x, 0.115, J.pos.z - 0.6)
-  ball.color('#ffd21f'); clearHud(); base(text, []); follow(8.5, 3.2); J.act('kick'); sfx.kick()
+/** Jun's pass finds a teammate, who scores in front of the player. from: who passes. carry: where he runs first, at speed. falls: he hits it too hard. */
+export async function mateScores({ who, from = 'jun', to, carry, at, T = 0.75, speed = 7.6, falls = false, text }) {
+  const O = A[who], J = A[from], K = A[rival.keeper]; J.show(true); J.stop(); ball.owner && ball.place(J.pos.x, 0.115, J.pos.z - 0.6)
+  ball.color('#ffd21f'); clearHud(); base(text, []); follow(8.5, 3.2); J.face(O.pos); J.act('kick'); sfx.kick()
   O.go(to[0], to[1] - 0.3, Math.hypot(O.pos.x - to[0], O.pos.z - to[1]) / T); await ball.pass(V(to[0], 0.115, to[1]), T)
-  if (carry) { ball.give(O); sfx.touch(); K.run(carry[0] * 0.2, -21, 3); await O.go(...carry, 7.6) }
+  if (carry) { ball.give(O); sfx.touch(); K.run(carry[0] * 0.2, -21, 3); await O.go(...carry, speed) }
   O.stop(); O.face(V(0, 0, -22)); O.act(falls ? 'slide' : 'kick'); sfx.shot(); cam.shake = 0.3; G.scale = 0.42
   K.dive = -Math.sign(at[0]); K.act('dive'); K.run(K.pos.x - Math.sign(at[0]) * 1.2, -21.4, 6)
   await ball.kick(V(at[0], at[1], -22), 0.55, { curl: Math.sign(at[0]) * 5 })
